@@ -1,0 +1,4 @@
+# Phase 2 and 3 use only the Python standard library.
+# These are installed in Phase 4 (PostgreSQL):
+psycopg[binary]>=3.2
+psycopg_pool>=3.2
