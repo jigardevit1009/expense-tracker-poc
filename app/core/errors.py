@@ -4,6 +4,7 @@ class AppError(Exception):
 
     status_code = 500
     error_code = "internal_error"
+    headers = None
 
     def __init__(self, message, details = None):
         super().__init__(message)
@@ -35,3 +36,16 @@ class UnauthorizedError(AppError):
 
     status_code = 401
     error_code = "unauthorized"
+
+class PayloadTooLargeError(AppError):
+
+    status_code = 413
+    error_code = "payload_too_large"
+
+class MethodNotAllowedError(AppError):
+    status_code = 405
+    error_code = "method_not_allowed"
+
+    def __init__(self, allowed):
+        super().__init__("Method not allowed", {"allowed": allowed})
+        self.headers = {"Allow": ", ".join(allowed)}

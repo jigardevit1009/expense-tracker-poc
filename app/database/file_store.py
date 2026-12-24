@@ -4,6 +4,7 @@ from pathlib import Path
 
 from app.core.errors import NotFoundError
 from app.models.expense import Expense
+from app.utils.decorators import log_execution_time
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,7 @@ class FileExpenseStore:
         with open(self.file_path, "w", encoding="utf-8") as f:
             json.dump(rows, f, indent=2, ensure_ascii=False)
 
+    @log_execution_time
     def create(self, expense):
         rows = self._read_all()
         expense.id = max((row["id"] for row in rows), default=0) + 1
@@ -32,6 +34,7 @@ class FileExpenseStore:
         logger.info("Created expense %s", expense.id)
         return expense
 
+    @log_execution_time
     def find_all(self):
         return [Expense.from_dict(row) for row in self._read_all()]
 

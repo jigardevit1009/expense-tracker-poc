@@ -35,6 +35,18 @@ class Expense:
             "description": self.description,
         }
 
+    @classmethod
+    def from_row(cls, row):
+        """Build an Expense from a database row (dict). Dates and amounts are already real types."""
+        return cls(
+            user_id=row["user_id"],
+            category_id=row["category_id"],
+            amount=Money(row["amount"]),
+            expense_date=row["expense_date"],
+            description=row["description"],
+            id=row["id"],
+        )
+
     def is_in_month(self,year,month):
         return (self.expense_date.year, self.expense_date.month) == (year, month)
 
