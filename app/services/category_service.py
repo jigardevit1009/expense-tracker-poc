@@ -19,7 +19,12 @@ class CategoryService:
         return self.store.create(Category.from_dict(self._clean(data)))
 
     def update_category(self, category_id, data):
-        return self.store.update(Category.from_dict({**self._clean(data), "id": category_id}))
+        existing = self.store.find_by_id(category_id)   # 404 first
+        clean = self._clean(data)
+        if clean["user_id"] != existing.user_id:
+            # Moving a category would leave its expenses pointing at another user's category.
+            raise ValidationError("Invalid category data", {"user_id": "cannot be changed"})
+        return self.store.update(Category.from_dict({**clean, "id": category_id}))
 
     def delete_category(self, category_id):
         self.store.delete(category_id)

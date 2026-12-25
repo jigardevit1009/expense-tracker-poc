@@ -18,13 +18,14 @@
 | GET | `/api/categories?user_id=&page=&size=` | 200, sorted by owner, then name |
 | GET | `/api/categories/{id}` | 200 or 404 |
 | POST | `/api/categories` | 201; 400 invalid data or unknown user; **409** duplicate name for the same user |
-| PUT | `/api/categories/{id}` | 200; 400; 404; 409 |
+| PUT | `/api/categories/{id}` | 200; 400 (also `{"user_id": "cannot be changed"}`); 404 (checked first); 409 |
 | DELETE | `/api/categories/{id}` | 204; 404; **409** "Category is in use and cannot be deleted" |
 
 ## Key ideas
 - **One database error, two meanings.** `ForeignKeyViolation` on INSERT/UPDATE means the row points to something missing (400). On DELETE it means other rows still point here (409, from `ON DELETE RESTRICT`). The default parameter `deleting=False` lets `delete` choose the second meaning without changing the other callers.
 - **Uniqueness per user.** `UNIQUE (user_id, name)` allows Ravi's "Food" and Asha's "Food" to both exist. A second "Food" for the same user → 409.
 - **Business rule in the service:** an expense's category must belong to the same user. The database cannot check this with a simple FK, so `ExpenseService` reads the category through an injected second repository and returns 400 with `{"category_id": "does not belong to this user"}`. An unknown `category_id` in the body is also 400 (input error), not 404.
+- **A category cannot change owner (code-review fix, 25 Dec).** Moving category 1 from Ravi to Asha would leave Ravi's expenses pointing at Asha's category and break the owner rule for existing data. `update_category` loads the existing row first (404 if missing) and returns 400 if `user_id` differs. `update_expense` also checks that the expense exists first, so `PUT /api/expenses/99` is 404 whatever the body contains.
 - **`(value or "").strip() or None`**: missing, empty or blank becomes `None`, stored as NULL.
 
 ## Verified (25 Dec, real database)

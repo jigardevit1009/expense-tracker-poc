@@ -29,6 +29,7 @@ class ExpenseService:
         return self.store.create(expense)
 
     def update_expense(self, expense_id, data):
+        self.store.find_by_id(expense_id)   # 404 first: a missing expense beats any body error
         self._validate(data)
         self._check_category_owner(data)
         expense = Expense.from_dict({**data, "id": expense_id})
