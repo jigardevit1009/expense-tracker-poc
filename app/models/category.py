@@ -1,3 +1,6 @@
+"""The Category model: a spending group (Food, Rent...). Each user has their own list."""
+
+
 class Category:
     """A spending group (Food, Rent...). Each user has their own list."""
 
@@ -9,15 +12,18 @@ class Category:
 
     @classmethod
     def from_dict(cls, data):
+        """Build from JSON-style data (the request body after cleaning)."""
         return cls(user_id=data["user_id"], name=data["name"],
                    description=data.get("description"), id=data.get("id"))
 
     @classmethod
     def from_row(cls, row):
+        """Build from a database row (dict)."""
         return cls(user_id=row["user_id"], name=row["name"],
                    description=row["description"], id=row["id"])
 
     def to_dict(self):
+        """JSON-ready dict for responses."""
         return {"id": self.id, "user_id": self.user_id, "name": self.name,
                 "description": self.description}
 

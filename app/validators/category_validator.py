@@ -1,17 +1,20 @@
-from app.core.errors import ValidationError
+"""Input checks for a category (the request body of POST / PUT /api/categories)."""
+from minihttp.errors import ValidationError
+
+from app.validators.rules import MAX_DESCRIPTION, is_positive_int
 
 MAX_NAME = 50            # VARCHAR(50) in schema.sql
-MAX_DESCRIPTION = 255
 
 
 class CategoryValidator:
+    """Collects every problem at once, so the client can fix all fields in one go."""
 
     @staticmethod
     def validate(data):
+        """Raise ValidationError (400) with a message per bad field. Return None if all is fine."""
         errors = {}
 
-        user_id = data.get("user_id")
-        if isinstance(user_id, bool) or not isinstance(user_id, int) or user_id <= 0:
+        if not is_positive_int(data.get("user_id")):
             errors["user_id"] = "must be a positive integer"
 
         name = data.get("name")

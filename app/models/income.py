@@ -1,3 +1,4 @@
+"""The Income model: money received by a user (salary, freelance...) on one date."""
 from datetime import date
 
 from app.models.money import Money
@@ -16,6 +17,7 @@ class Income:
 
     @classmethod
     def from_dict(cls, data):
+        """Build from JSON-style data: amount as text/number, date as 'YYYY-MM-DD'."""
         return cls(
             user_id=data["user_id"],
             source=data["source"],
@@ -27,7 +29,7 @@ class Income:
 
     @classmethod
     def from_row(cls, row):
-        """Build an Income from a database row (dict). Dates and amounts are already real types."""
+        """Build from a database row (dict). Dates and amounts are already real types."""
         return cls(
             user_id=row["user_id"],
             source=row["source"],
@@ -38,6 +40,7 @@ class Income:
         )
 
     def to_dict(self):
+        """JSON-ready dict: the amount as an exact string ("250.50"), the date as 'YYYY-MM-DD'."""
         return {
             "id": self.id,
             "user_id": self.user_id,

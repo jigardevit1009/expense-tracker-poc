@@ -11,7 +11,7 @@
 |---|---|---|
 | 0–5 | 1. Intro: problem, goals, rules | Slides |
 | 5–12 | 2. Architecture: layers and one request's journey | Slides + code |
-| 12–22 | 3. The mini framework (`core/`): how Express works under the hood | Code + live |
+| 12–22 | 3. The mini framework (`minihttp/`): how Express works under the hood | Code + live |
 | 22–35 | 4. Live API demo in Postman | **Live** |
 | 35–45 | 5. PostgreSQL: schema, SQL injection, transactions, the one-line swap | Live + code |
 | 45–52 | 6. Python Core highlights (Python vs JavaScript) | Code + live |
@@ -34,7 +34,7 @@
 ## 2. Architecture (5–12 min)
 **Show:** layer diagram, then the folder structure in VS Code.
 ```
-Postman → http.server → core/handler → Router → routes (controller)
+Postman → http.server → minihttp/handler → Router → routes (controller)
         → Service (business rules) → Repository (SQL) → PostgreSQL
 ```
 **Walk through one request:** `POST /api/expenses`
@@ -47,7 +47,7 @@ Postman → http.server → core/handler → Router → routes (controller)
 
 **Say:** each layer has one job. The service knows nothing about HTTP or the database, and that is what makes the database swap in section 5 a one-line change.
 
-## 3. The mini framework, `app/core/` (12–22 min)
+## 3. The mini framework, `minihttp/` (12–22 min)
 **Show code (keep each file on screen for about 1 minute):**
 | File | Point to make |
 |---|---|
@@ -57,8 +57,8 @@ Postman → http.server → core/handler → Router → routes (controller)
 | `handler.py` → `_handle` | One central error handler: `AppError` → clean 4xx JSON; any other exception → full traceback in the log, generic **500** to the client (no stack traces leak). |
 | `request.py` → `get_int` | Query params are validated: `?page=abc` → 400, not a silent `NaN` as with `parseInt`. |
 
-**Live (1 minute):** run the small **Books API** built on the same `core/` folder with zero changes. This proves `core/` is a reusable library.
-**Say:** "`core/` never imports from the app. After the POC it moves out as its own package, `minihttp`."
+**Live (1 minute):** run the small **Books API** built on the same `minihttp/` package with zero changes. This proves it is a reusable library.
+**Say:** "`minihttp/` never imports from the app. It started as `app/core/` and was moved out to its own top-level package once the POC was done; the app only changed its import lines."
 
 ## 4. Live API demo in Postman (22–35 min)
 Run the Postman collection **in this order** (the DB is reset with `seed.sql` before the demo):
@@ -120,7 +120,7 @@ Short code snippets, each compared with JavaScript:
 - Decorators and context managers make cross-cutting code (timing, transactions) very clean.
 
 **Mistakes that taught me the most:** tuple keys (`params["a","b"]`), `except` order, bytes vs str in `Content-Length`, mutable default arguments.
-**Next steps:** extract `core/` as the `minihttp` package, middleware (CORS, auth), a small React UI, Docker.
+**Next steps:** make `minihttp` pip-installable (`pyproject.toml`) for other projects, middleware (CORS, auth), a small React UI, Docker.
 **Q&A.**
 
 ---

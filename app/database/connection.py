@@ -1,3 +1,10 @@
+"""PostgreSQL access: a shared connection pool and the get_transaction() context manager.
+
+    open_pool()                            # once, at startup (main.py)
+    with get_transaction() as cur:         # commit on success, rollback on any error
+        cur.execute("SELECT ... WHERE id = %s", (5,))
+    close_pool()                           # once, at shutdown
+"""
 import logging
 from contextlib import contextmanager
 
@@ -9,7 +16,7 @@ from app.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
-_pool = None
+_pool = None        # the one shared ConnectionPool; None until open_pool() runs
 
 
 def connection_info():
@@ -24,12 +31,12 @@ def connection_info():
 
 
 def get_connection():
-    """Open one new connection. Rows come back as dicts."""
+    """Open one new (unpooled) connection. Rows come back as dicts. Used by the demo scripts."""
     return psycopg.connect(**connection_info(), row_factory=dict_row)
 
 
 def open_pool(min_size=1, max_size=5):
-    """Create the shared connection pool. Call once at startup."""
+    """Create the shared connection pool. Call once at startup; calling again does nothing."""
     global _pool
     if _pool is None:
         _pool = ConnectionPool(
@@ -53,7 +60,11 @@ def close_pool():
 
 @contextmanager
 def get_transaction():
-    """Borrow a connection, give a cursor; commit on success, roll back on any error."""
+    """Borrow a connection and give a cursor; commit on success, roll back on any error.
+
+    The code inside the `with` block runs at `yield`. If it raises, we roll back and
+    re-raise, so the caller still sees the error. The cursor is always closed.
+    """
     if _pool is None:
         raise RuntimeError("Connection pool is not open. Call open_pool() first.")
     with _pool.connection() as conn:
@@ -70,7 +81,10 @@ def get_transaction():
 
 
 def check_database(timeout=2):
-    """True if the database answers SELECT 1 within `timeout` seconds."""
+    """True if the database answers SELECT 1 within `timeout` seconds. Used by GET /health.
+
+    Never raises: a health check must report the problem, not crash on it.
+    """
     if _pool is None:
         return False
     try:

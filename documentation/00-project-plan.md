@@ -222,28 +222,32 @@ Every path except `/health` starts with `/api`. Any route can also return 400 fo
 - An error: `{"error": "validation_error", "message": "Invalid expense data", "details": {"amount": "must be greater than 0"}}`. The codes are `validation_error`, `not_found`, `conflict`, `method_not_allowed`, `payload_too_large` and `internal_error`.
 - Money is a string with 2 decimals (`"250.50"`), and dates are `YYYY-MM-DD`.
 
-## 7. Folder Structure
+## 7. Folder Structure (as built, 25 Dec)
 ```
 expense-management-poc/
+├── minihttp/                    # the reusable mini framework (moved out of app/core/ on 25 Dec)
+│   ├── __init__.py              # re-exports: from minihttp import Router, Response, ...
+│   ├── errors.py                # AppError → 400 / 401 / 404 / 405 / 409 / 413
+│   ├── request.py               # Request (path, query, headers, json(), get_int())
+│   ├── response.py              # Response (JSON body, status, headers)
+│   ├── router.py                # compile_path, APIGroup (@group.get), Router (404 / 405)
+│   └── handler.py               # make_handler(router): http.server glue + central error handler
 ├── app/
-│   ├── __init__.py
+│   ├── __init__.py              # APP_NAME, __version__
 │   ├── main.py                  # entry point: python -m app.main
-│   ├── core/                    # (added) the "mini framework" we build ourselves
-│   │   ├── request.py           # Request class (path, query, headers, json body)
-│   │   ├── response.py          # Response class / json_response helper
-│   │   ├── handler.py           # BaseHTTPRequestHandler subclass
-│   │   └── router.py            # Router + @route decorator
-│   ├── config/settings.py       # reads env vars → Settings object
-│   ├── routes/                  # route registration per module (users.py, expenses.py…)
-│   ├── services/                # business logic per module
-│   ├── models/                  # User, Category, Expense, Income, Money, Page
+│   ├── config/settings.py       # .env + env vars → Settings object
+│   ├── routes/                  # one file per API (the route functions are the controllers) + helpers.py
+│   ├── services/                # business rules per API, report_service, export_service (CSV file)
+│   ├── models/                  # User, Category, Expense, Income, Money
 │   ├── database/
-│   │   ├── connection.py        # ConnectionPool + get_transaction() context manager
-│   │   ├── repositories/        # BaseRepository + one per table
-│   │   └── schema.sql / seed.sql
-│   ├── utils/                   # logger.py, pagination.py, dates.py, decorators.py, env.py
-│   └── validators/              # per-module validators + reusable rules
-├── tests/  unit/ integration/   # unittest (built-in), pytest optional
+│   │   ├── connection.py        # ConnectionPool + get_transaction() + check_database()
+│   │   ├── repositories/        # BaseRepository + one per table + ReportRepository
+│   │   ├── file_store.py        # Phase 2 JSON storage (kept for the "one-line swap" story)
+│   │   ├── schema.sql / seed.sql
+│   │   └── sql_injection_demo.py / transaction_demo.py
+│   ├── utils/                   # logger.py, decorators.py, dates.py
+│   └── validators/              # one validator per API + rules.py (shared checks)
+├── tests/  unit/ integration/   # unittest (built-in)
 ├── logs/                        # git-ignored log files
 ├── data/                        # Phase 2 JSON storage, CSV exports
 ├── documentation/               # architecture, ERD, API docs, topic map, demo script
@@ -252,7 +256,8 @@ expense-management-poc/
 ├── requirements.txt             # psycopg[binary], psycopg_pool (only external deps)
 └── README.md
 ```
-**Clean-up (25 Dec):** `controllers/` and `exceptions/` were removed, because they stayed empty. The route functions in `routes/` act as the controllers, and the `AppError` hierarchy lives in `core/errors.py` so that `core/` stays separable.
+**Clean-up (25 Dec):** `controllers/` and `exceptions/` were removed, because they stayed empty. The route functions in `routes/` act as the controllers, and the `AppError` hierarchy lives in `minihttp/errors.py` so that the framework stays separable.
+**`minihttp/` (25 Dec):** `app/core/` was moved to the project root as `minihttp/` (decision of 22 Dec, option A). Nothing inside it changed except comments; the app's imports changed from `app.core.` to `minihttp.`.
 Small additions to your suggested structure: `core/` (the "mini framework" we build: request parsing, routing, responses), plus `data/` for JSON storage (Phase 3) and CSV exports. Before creating each folder, I will explain what it is for.
 **Scope decision: no `cli/`.** Phase 2 topics are built directly as the `app/` layers and checked with unit tests.
 

@@ -8,13 +8,14 @@ ATTACK = "x' OR '1'='1"
 
 
 def find_user_unsafe(conn, email):
-    # WRONG: the input is glued into the SQL text. Never do this.
+    """WRONG: the input is glued into the SQL text, so it can change the query. Never do this."""
     sql = f"SELECT id, name, email FROM users WHERE email = '{email}'"
     print("   SQL sent :", sql)
     return conn.execute(sql).fetchall()
 
+
 def find_user_safe(conn, email):
-    # RIGHT: the SQL has a placeholder; the value travels separately.
+    """RIGHT: the SQL has a %s placeholder; the value travels separately and is never run as SQL."""
     sql = "SELECT id, name, email FROM users WHERE email = %s"
     print("   SQL sent :", sql)
     print("   value    :", repr(email))
@@ -22,6 +23,7 @@ def find_user_safe(conn, email):
 
 
 def search_expenses_safe(conn, text):
+    """Safe partial search: the % wildcards go into the value, not into the SQL text."""
     sql = "SELECT id, description, amount FROM expenses WHERE description ILIKE %s ORDER BY id"
     print("   SQL sent :", sql)
     pattern = f"%{text}%"

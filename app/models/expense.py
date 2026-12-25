@@ -1,3 +1,4 @@
+"""The Expense model: one spend by a user, in one category, on one date."""
 from datetime import date
 
 from app.models.money import Money
@@ -16,6 +17,7 @@ class Expense:
 
     @classmethod
     def from_dict(cls, data):
+        """Build from JSON-style data: amount as text/number, date as 'YYYY-MM-DD'."""
         return cls(
             user_id=data["user_id"],
             category_id=data["category_id"],
@@ -25,19 +27,9 @@ class Expense:
             id=data.get("id"),
         )
 
-    def to_dict(self):
-        return {
-            "id": self.id,
-            "user_id": self.user_id,
-            "category_id": self.category_id,
-            "amount": str(self.amount.amount),
-            "expense_date": self.expense_date.isoformat(),
-            "description": self.description,
-        }
-
     @classmethod
     def from_row(cls, row):
-        """Build an Expense from a database row (dict). Dates and amounts are already real types."""
+        """Build from a database row (dict). Dates and amounts are already real types."""
         return cls(
             user_id=row["user_id"],
             category_id=row["category_id"],
@@ -47,7 +39,19 @@ class Expense:
             id=row["id"],
         )
 
-    def is_in_month(self,year,month):
+    def to_dict(self):
+        """JSON-ready dict: the amount as an exact string ("250.50"), the date as 'YYYY-MM-DD'."""
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "category_id": self.category_id,
+            "amount": str(self.amount.amount),
+            "expense_date": self.expense_date.isoformat(),
+            "description": self.description,
+        }
+
+    def is_in_month(self, year, month):
+        """True if the expense date is in the given year and month."""
         return (self.expense_date.year, self.expense_date.month) == (year, month)
 
     def __repr__(self):

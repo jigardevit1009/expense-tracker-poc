@@ -1,3 +1,7 @@
+"""Read-only SQL reports: totals per category, per month, and income/expense sums.
+
+PostgreSQL does the maths (GROUP BY, SUM, COUNT) and sends back only the results.
+"""
 from datetime import date
 
 from psycopg import sql
@@ -6,10 +10,14 @@ from app.database.connection import get_transaction
 
 
 class ReportRepository:
-    """Read-only SQL reports. Not a BaseRepository: there is no single table to CRUD."""
+    """Report queries. Not a BaseRepository: there is no single table to CRUD."""
 
     def category_totals(self, user_id, date_from=None, date_to=None):
-        """One row per category of the user (even with no expenses), biggest total first."""
+        """One row per category of the user (even with no expenses), biggest total first.
+
+        LEFT JOIN keeps categories with no expenses (COALESCE turns their NULL sum into 0).
+        The date filter is in ON, not WHERE; in WHERE it would drop those empty categories.
+        """
         join_conditions = ["e.category_id = c.id"]   # fixed text written by us
         params = []
         if date_from is not None:
@@ -18,6 +26,7 @@ class ReportRepository:
         if date_to is not None:
             join_conditions.append("e.expense_date <= %s")
             params.append(date_to)
+        # The f-string only joins our fixed text; the dates and user id are %s parameters.
         query = f"""
             SELECT c.id AS category_id, c.name AS category,
                    COUNT(e.id) AS count,
@@ -29,11 +38,15 @@ class ReportRepository:
             ORDER BY total DESC, c.name
         """
         with get_transaction() as cur:
+            # Parameter order = placeholder order in the text: the ON dates first, then user_id.
             return cur.execute(query, [*params, user_id]).fetchall()
 
     def monthly_totals(self, table, date_column, user_id, year):
         """Only the months that have rows: [{"month": 10, "count": 5, "total": Decimal}, ...].
-        `table`/`date_column`: ("expenses", "expense_date") or ("incomes", "income_date")."""
+
+        `table` / `date_column` is ("expenses", "expense_date") or ("incomes", "income_date").
+        The year is a date range, so the (user_id, date) index can be used.
+        """
         query = sql.SQL("""
             SELECT EXTRACT(MONTH FROM {date})::int AS month,
                    COUNT(*) AS count,

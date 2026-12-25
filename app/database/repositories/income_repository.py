@@ -1,15 +1,19 @@
+"""SQL access for the `incomes` table: generic CRUD from BaseRepository + filtered paging."""
 from app.database.repositories.base_repository import BaseRepository
 from app.models.income import Income
 from app.utils.dates import month_range
 
 
 class IncomeRepository(BaseRepository):
+    """Incomes: CRUD is inherited; find_page adds the list filters."""
+
     table = "incomes"
     columns = ("user_id", "source", "amount", "description", "income_date")
     model = Income
     label = "Income"
 
     def to_values(self, income):
+        """Values for `columns`, in the same order (Money -> Decimal for the amount)."""
         return (income.user_id, income.source, income.amount.amount,
                 income.description, income.income_date)
 

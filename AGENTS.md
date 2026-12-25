@@ -19,12 +19,14 @@ The full approved plan is in [documentation/00-project-plan.md](documentation/00
 - **No `cli/` folder.** Phase 2 topics are built directly as `app/` layers and checked with unit tests (`unittest`).
 - **Entry point:** `app/main.py`, run with `python -m app.main` (in Phase 3 it starts the HTTP server).
 - **Database (Phase 4):** PostgreSQL + `psycopg` (v3) + `psycopg_pool`. Use parameterized queries only. Money is `Decimal` in Python and `NUMERIC(12,2)` in SQL, never `float`.
-- **Reusable base routing:** `app/core/` is a generic mini framework (Router, `APIGroup`, decorators, Request/Response, central error handler, middleware). `BaseRepository` / `BaseCRUDService` make each new API a few small files.
-- **Keep `core/` separable:** `app/core/` must never import from the rest of `app/` (standard library only, relative imports inside `core/`). Config such as port, host and body-size limit is passed in, not read from `app/config`. Generic errors (`AppError` etc.) live in or are imported by `core/`. Decision: build it inside `app/` for now, and **move it out to its own top-level package after the whole POC is finished** (not before).
+- **Reusable base routing:** `minihttp/` (formerly `app/core/`) is a generic mini framework (Router, `APIGroup`, decorators, Request/Response, central error handler). `BaseRepository` makes each new API a few small files.
+- **Keep `minihttp/` separable:** it must never import from `app/` (standard library only, relative imports inside). Config such as port, host and body-size limit is passed in. Generic errors (`AppError` etc.) live in `minihttp/errors.py`. Moved out of `app/core/` on 25 Dec 2026.
 - Only external dependencies: `psycopg[binary]`, `psycopg_pool`.
 
 ## Structure
-`app/` holds: `main.py`, `core/`, `config/`, `routes/`, `controllers/`, `services/`, `models/`, `database/repositories/`, `utils/`, `exceptions/`, `validators/`.
+Top level: `minihttp/` (the framework) and `app/` (the Expense API).
+`app/` holds: `main.py`, `config/`, `routes/`, `services/`, `models/`, `database/repositories/`, `utils/`, `validators/`.
+Note (25 Dec 2026): the Progress list below is out of date; CLAUDE.md has the current progress.
 Also: `tests/unit`, `tests/integration`, `logs/`, `data/` (JSON storage and CSV exports; git-ignored), and `documentation/`.
 
 ## Environment
@@ -49,6 +51,6 @@ Also: `tests/unit`, `tests/integration`, `logs/`, `data/` (JSON storage and CSV 
 - [ ] Step 6: report calculations (map/filter/reduce, comprehensions, lambdas) + unit tests
 - [ ] Step 7: generators (CSV export) and iterators (pagination)
 - [ ] Phase 3: HTTP API · Phase 4: PostgreSQL · Phase 5: business features · Phase 6: testing · Phase 7: demo pack
-- [ ] After the POC: move `app/core/` out to its own top-level package so other POCs can reuse it
+- [x] After the POC: move `app/core/` out to its own top-level package so other POCs can reuse it (done 25 Dec: `minihttp/`)
 
 Keep this Progress list updated when a step is finished.
