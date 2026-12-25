@@ -21,6 +21,7 @@ python -m app.main                       &:: API on http://127.0.0.1:8000 (try /
 python -m unittest discover -s tests     &:: unit tests
 python -m app.database.sql_injection_demo
 python -m app.database.transaction_demo
+python -m examples.books_api             &:: a second app on minihttp (add --serve for port 8001)
 ```
 
 ## Structure
@@ -35,6 +36,7 @@ python -m app.database.transaction_demo
 | `app/validators` | Input validation; `rules.py` holds the shared checks |
 | `app/database` | Connection pool + `get_transaction()`, repositories (SQL), `schema.sql`, `seed.sql`, demo scripts |
 | `app/utils` | Logging setup, decorators, date helpers |
+| `examples` | `books_api.py`: an unrelated in-memory Books API built only on `minihttp/` |
 | `tests` | Unit tests |
 | `logs`, `data` | Runtime output (git-ignored) |
 | `documentation` | Step guides, project plan, demo plan |

@@ -57,7 +57,11 @@ Postman → http.server → minihttp/handler → Router → routes (controller)
 | `handler.py` → `_handle` | One central error handler: `AppError` → clean 4xx JSON; any other exception → full traceback in the log, generic **500** to the client (no stack traces leak). |
 | `request.py` → `get_int` | Query params are validated: `?page=abc` → 400, not a silent `NaN` as with `parseInt`. |
 
-**Live (1 minute):** run the small **Books API** built on the same `minihttp/` package with zero changes. This proves it is a reusable library.
+**Live (1 minute):** run the small **Books API** ([examples/books_api.py](../examples/books_api.py)) built on the same `minihttp/` package with zero changes. This proves it is a reusable library.
+```cmd
+python -m examples.books_api
+```
+It starts a server, sends 8 requests and prints one line each: 200 list, 201 create, 200 update, **404**, **400** with `details`, **400** broken JSON, **405** with the allowed methods, 204 delete. Point at the file: one import line `from minihttp import ...`, five route functions, no `app/` imports, no database. (`--serve` keeps it running on port 8001 for Postman.)
 **Say:** "`minihttp/` never imports from the app. It started as `app/core/` and was moved out to its own top-level package once the POC was done; the app only changed its import lines."
 
 ## 4. Live API demo in Postman (22–35 min)
@@ -127,11 +131,11 @@ Short code snippets, each compared with JavaScript:
 
 ## Preparation checklist (Thu 24)
 - [ ] `seed.sql` resets the DB to a known state; run it 5 minutes before the demo
-- [ ] Postman collection in the order of section 4, saved in `documentation/`
+- [x] Postman collection in the order of section 4, saved in `postman/`
 - [ ] 8–10 slides: title, goals, architecture, request flow, ERD, Python vs JS, 7 steps, lessons, Q&A
-- [ ] Books API script ready for section 3
-- [ ] SQL injection demo script ready for section 5
-- [ ] Remove `hello_routes.py` and the empty `controllers/` and `exceptions/` folders
+- [x] Books API script ready for section 3 (`python -m examples.books_api`)
+- [x] SQL injection demo script ready for section 5 (`python -m app.database.sql_injection_demo`)
+- [x] Remove `hello_routes.py` and the empty `controllers/` and `exceptions/` folders
 - [ ] VS Code: font size up, files to show opened in tabs in demo order
 - [ ] **Backup:** screenshots of every Postman response, in case the live demo fails
 - [ ] One full timed rehearsal
