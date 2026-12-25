@@ -14,7 +14,8 @@ from app.config.settings import settings
 from app.core.handler import make_handler
 from app.core.router import Router
 from app.database.connection import close_pool, open_pool
-from app.routes import category_routes, expense_routes, health_routes, report_routes, user_routes
+from app.routes import (category_routes, expense_routes, health_routes, income_routes,
+                        report_routes, user_routes)
 from app.utils.logger import setup_logging
 
 logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ def build_router():
     router.include(user_routes.group)
     router.include(category_routes.group)
     router.include(expense_routes.group)
+    router.include(income_routes.group)
     router.include(report_routes.group)
     return router
 

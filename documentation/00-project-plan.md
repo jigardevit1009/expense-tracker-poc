@@ -204,11 +204,17 @@ Every path except `/health` starts with `/api`. Any route can also return 400 fo
 | POST | /api/expenses | Create (category must belong to the user) | 201, 400 |
 | PUT | /api/expenses/{id} | Update | 200, 400, 404 |
 | DELETE | /api/expenses/{id} | Delete | 204, 404 |
+| GET | /api/incomes?user_id&source&month&page&size | List / filter (newest first) | 200, 400 |
+| GET | /api/incomes/{id} | Get | 200, 404 |
+| POST | /api/incomes | Create | 201, 400 |
+| PUT | /api/incomes/{id} | Update | 200, 400, 404 |
+| DELETE | /api/incomes/{id} | Delete | 204, 404 |
 | GET | /api/reports/category-expenses?user_id&from&to | Totals by category | 200, 400, 404 |
 | GET | /api/reports/monthly-expenses?user_id&year | 12-month totals | 200, 400, 404 |
+| GET | /api/reports/monthly-income?user_id&year | 12-month totals | 200, 400, 404 |
 | GET | /api/reports/balance?user_id&from&to | Income, expense, balance | 200, 400, 404 |
 
-**Not built:** the Incomes API and the monthly-income report (optional, last in the cut order; income data exists in the seed and is used by the balance report), the CSV download endpoint (dropped 25 Dec; CSV stays as the Step 7 file export), and the `search`/`sort`/`max_amount`/date-range filters on expenses (replaced by `month` and `min_amount`).
+**Not built:** the CSV download endpoint (dropped 25 Dec; CSV stays as the Step 7 file export), and the `search`/`sort`/`max_amount`/date-range filters on expenses (replaced by `month` and `min_amount`).
 
 **Response shapes:**
 - One item: the object itself, e.g. `{"id": 1, "name": "Ravi", "email": "ravi@example.com"}`. DELETE returns 204 with no body.

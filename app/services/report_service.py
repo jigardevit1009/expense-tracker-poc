@@ -59,8 +59,16 @@ class ReportService:
         }
 
     def monthly_expenses(self, user_id, year):
+        return self._monthly("expenses", "expense_date", user_id, year)
+
+    def monthly_income(self, user_id, year):
+        return self._monthly("incomes", "income_date", user_id, year)
+
+    def _monthly(self, table, date_column, user_id, year):
+        """12 rows (one per month); SQL returns only months with data, Python fills the rest."""
         self._check(user_id)
-        found = {r["month"]: r for r in self.report_store.monthly_totals(user_id, year)}
+        rows = self.report_store.monthly_totals(table, date_column, user_id, year)
+        found = {r["month"]: r for r in rows}
         months = [
             {"month": m,
              "count": found[m]["count"] if m in found else 0,

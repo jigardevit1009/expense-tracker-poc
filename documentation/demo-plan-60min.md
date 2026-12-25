@@ -24,7 +24,7 @@
 **Show:** title slide, then a "goals and rules" slide.
 **Say:**
 - Why: learn Python Core by building something real, not by tutorials.
-- What: an Expense & Finance API (users, categories, expenses, reports).
+- What: an Expense & Finance API (users, categories, expenses, incomes, reports).
 - The rules I set myself:
   - **No web framework.** Python's built-in `http.server`, `json`, `urllib.parse` only.
   - **Only 2 external packages:** `psycopg` and `psycopg_pool` (the PostgreSQL driver).
@@ -79,7 +79,8 @@ Run the Postman collection **in this order** (the DB is reset with `seed.sql` be
 | 13 | `DELETE /api/categories/{id}` that has expenses | **409**: the category is in use |
 | 14 | `GET /api/reports/monthly-expenses?user_id=1&year=2026` | 12-month totals from SQL `GROUP BY` |
 | 15 | `GET /api/reports/category-expenses?user_id=1` | Totals per category |
-| 16 | `GET /api/reports/balance?user_id=1&from=2026-12-01&to=2026-12-31` | Income − expense = balance, exact `Decimal` maths |
+| 16 | `POST /api/incomes` (e.g. a 5000.50 bonus) | 201; the newest API, built from the same pieces in a few small files |
+| 17 | `GET /api/reports/balance?user_id=1&from=2026-12-01&to=2026-12-31` | Income − expense = balance, exact `Decimal` maths (includes the new income) |
 
 **Also show:** `logs/app.log` with the request lines and timing.
 

@@ -24,6 +24,12 @@ def monthly_expenses(request):
     return Response(200, service.monthly_expenses(_required_user_id(request), year))
 
 
+@group.get("/monthly-income")
+def monthly_income(request):
+    year = request.get_int("year", default=date.today().year, minimum=2000, maximum=2100)
+    return Response(200, service.monthly_income(_required_user_id(request), year))
+
+
 @group.get("/balance")
 def balance(request):
     report = service.balance(

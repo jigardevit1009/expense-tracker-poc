@@ -31,17 +31,18 @@ class ReportRepository:
         with get_transaction() as cur:
             return cur.execute(query, [*params, user_id]).fetchall()
 
-    def monthly_totals(self, user_id, year):
-        """Only the months that have expenses: [{"month": 10, "count": 5, "total": Decimal}, ...]."""
-        query = """
-            SELECT EXTRACT(MONTH FROM expense_date)::int AS month,
+    def monthly_totals(self, table, date_column, user_id, year):
+        """Only the months that have rows: [{"month": 10, "count": 5, "total": Decimal}, ...].
+        `table`/`date_column`: ("expenses", "expense_date") or ("incomes", "income_date")."""
+        query = sql.SQL("""
+            SELECT EXTRACT(MONTH FROM {date})::int AS month,
                    COUNT(*) AS count,
                    SUM(amount) AS total
-            FROM expenses
-            WHERE user_id = %s AND expense_date >= %s AND expense_date < %s
+            FROM {table}
+            WHERE user_id = %s AND {date} >= %s AND {date} < %s
             GROUP BY month
             ORDER BY month
-        """
+        """).format(table=sql.Identifier(table), date=sql.Identifier(date_column))
         with get_transaction() as cur:
             return cur.execute(query, (user_id, date(year, 1, 1), date(year + 1, 1, 1))).fetchall()
 
