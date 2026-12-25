@@ -61,7 +61,7 @@ Postman → http.server → minihttp/handler → Router → routes (controller)
 **Say:** "`minihttp/` never imports from the app. It started as `app/core/` and was moved out to its own top-level package once the POC was done; the app only changed its import lines."
 
 ## 4. Live API demo in Postman (22–35 min)
-Run the Postman collection **in this order** (the DB is reset with `seed.sql` before the demo):
+Run the Postman collection [`postman/Expense-POC.postman_collection.json`](../postman/README.md), folder **1. Demo flow**, **in this order** (the DB is reset with `schema.sql` + `seed.sql` before the demo). Each request has a test, so the **Test Results** tab shows green checks. The **Cleanup** folder at the end removes the demo data.
 | # | Request | Shows |
 |---|---|---|
 | 1 | `GET /health` | Server and DB are up (503 if the DB is down) |
