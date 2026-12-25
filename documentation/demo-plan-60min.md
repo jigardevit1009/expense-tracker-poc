@@ -132,7 +132,7 @@ Short code snippets, each compared with JavaScript:
 ## Preparation checklist (Thu 24)
 - [ ] `seed.sql` resets the DB to a known state; run it 5 minutes before the demo
 - [x] Postman collection in the order of section 4, saved in `postman/`
-- [ ] 8–10 slides: title, goals, architecture, request flow, ERD, Python vs JS, 7 steps, lessons, Q&A
+- [x] Slides (14): cover, agenda, goals and rules, architecture, request flow, minihttp, live (Postman), ERD, SQL injection, transactions + swap, Python vs JS, 7 steps, lessons, Q&A. Speaker notes on every slide. Deck: https://claude.ai/artifact/Rz7nmmDATpBJ23MxWo4jnX (export to PowerPoint or PDF from Share › Export). Fill in the presenter name and date on the cover.
 - [x] Books API script ready for section 3 (`python -m examples.books_api`)
 - [x] SQL injection demo script ready for section 5 (`python -m app.database.sql_injection_demo`)
 - [x] Remove `hello_routes.py` and the empty `controllers/` and `exceptions/` folders
