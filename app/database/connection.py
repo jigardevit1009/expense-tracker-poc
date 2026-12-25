@@ -67,3 +67,16 @@ def get_transaction():
             raise
         finally:
             cur.close()
+
+
+def check_database(timeout=2):
+    """True if the database answers SELECT 1 within `timeout` seconds."""
+    if _pool is None:
+        return False
+    try:
+        with _pool.connection(timeout=timeout) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except Exception as e:
+        logger.warning("Health check: database is down (%s)", e)
+        return False

@@ -1,39 +1,36 @@
-from app.core.errors import ValidationError
+from app.core.errors import NotFoundError, ValidationError
 from app.models.expense import Expense
 from app.validators.expense_validator import ExpenseValidator
-from app.services.report_service import expenses_in_month
 
 
 class ExpenseService:
     """Business rules for expenses. Knows nothing about HTTP."""
 
-    def __init__(self, store):
+    def __init__(self, store, category_store):
         self.store = store
+        self.category_store = category_store
 
-    def list_expenses(self, category_id=None, user_id=None, year=None, month=None, page=1, size=20):
-        """Filter, sort newest first, then cut out one page. Returns (page_items, total)."""
-        expenses = self.store.find_all()
-        if category_id is not None:
-            expenses = [e for e in expenses if e.category_id == category_id]
-        if user_id is not None:
-            expenses = [e for e in expenses if e.user_id == user_id]
-        if year is not None:
-            expenses = list(expenses_in_month(expenses, year, month))
-        expenses.sort(key=lambda e: (e.expense_date, e.id), reverse=True)
-        total = len(expenses)
-        start = (page - 1) * size
-        return expenses[start:start + size], total
+    def list_expenses(self, category_id=None, user_id=None, year=None, month=None,
+                      min_amount=None, page=1, size=20):
+        """Filtering and paging are done by the database. Returns (page_items, total)."""
+        return self.store.find_page(
+            user_id=user_id, category_id=category_id,
+            year=year, month=month, min_amount=min_amount,
+            page=page, size=size,
+        )
 
     def get_expense(self, expense_id):
         return self.store.find_by_id(expense_id)
 
     def create_expense(self, data):
         self._validate(data)
+        self._check_category_owner(data)
         expense = Expense.from_dict(data)
         return self.store.create(expense)
 
     def update_expense(self, expense_id, data):
         self._validate(data)
+        self._check_category_owner(data)
         expense = Expense.from_dict({**data, "id": expense_id})
         return self.store.update(expense)
 
@@ -45,3 +42,14 @@ class ExpenseService:
         if not isinstance(data, dict):
             raise ValidationError("Request body must be a JSON object")
         ExpenseValidator.validate(data)
+
+    def _check_category_owner(self, data):
+        """Business rule: the category must belong to the same user as the expense."""
+        try:
+            category = self.category_store.find_by_id(data["category_id"])
+        except NotFoundError:
+            # A bad id inside the request body is the client's input mistake: 400, not 404.
+            raise ValidationError("Invalid expense data", {"category_id": "does not exist"})
+        if category.user_id != data["user_id"]:
+            raise ValidationError("Invalid expense data",
+                                  {"category_id": "does not belong to this user"})

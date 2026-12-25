@@ -24,7 +24,7 @@
 **Show:** title slide, then a "goals and rules" slide.
 **Say:**
 - Why: learn Python Core by building something real, not by tutorials.
-- What: an Expense & Finance API (users, categories, expenses, reports, CSV export).
+- What: an Expense & Finance API (users, categories, expenses, reports).
 - The rules I set myself:
   - **No web framework.** Python's built-in `http.server`, `json`, `urllib.parse` only.
   - **Only 2 external packages:** `psycopg` and `psycopg_pool` (the PostgreSQL driver).
@@ -64,7 +64,7 @@ Postman → http.server → core/handler → Router → routes (controller)
 Run the Postman collection **in this order** (the DB is reset with `seed.sql` before the demo):
 | # | Request | Shows |
 |---|---|---|
-| 1 | `GET /api/health` | Server and DB are up |
+| 1 | `GET /health` | Server and DB are up (503 if the DB is down) |
 | 2 | `POST /api/users` | 201 |
 | 3 | `POST /api/users` with the same email | **409 Conflict** |
 | 4 | `POST /api/categories` | 201 |
@@ -79,7 +79,7 @@ Run the Postman collection **in this order** (the DB is reset with `seed.sql` be
 | 13 | `DELETE /api/categories/{id}` that has expenses | **409**: the category is in use |
 | 14 | `GET /api/reports/monthly-expenses?user_id=1&year=2026` | 12-month totals from SQL `GROUP BY` |
 | 15 | `GET /api/reports/category-expenses?user_id=1` | Totals per category |
-| 16 | `GET /api/expenses/export?user_id=1` | CSV download; open it in Excel (streamed with a generator) |
+| 16 | `GET /api/reports/balance?user_id=1&from=2026-12-01&to=2026-12-31` | Income − expense = balance, exact `Decimal` maths |
 
 **Also show:** `logs/app.log` with the request lines and timing.
 
@@ -93,7 +93,7 @@ Run the Postman collection **in this order** (the DB is reset with `seed.sql` be
    - Wrong way: an f-string builds the SQL. The input `' OR '1'='1` returns **every** row.
    - Right way: `cur.execute("... WHERE email = %s", (email,))`. The same input returns nothing.
 3. **Transaction rollback:** `with get_transaction() as cur:` with an error forced halfway through. pgAdmin shows that nothing was saved. Like a `try/commit/catch/rollback` block, but automatic.
-4. **The one-line swap:** `ExpenseService(FileExpenseStore())` became `ExpenseService(ExpenseRepository(pool))`. Routes, service, models and validators did not change. This is dependency injection paying off.
+4. **The one-line swap:** `ExpenseService(FileExpenseStore())` became `ExpenseService(ExpenseRepository())` (later also given a `CategoryRepository()` for the owner rule). Routes, service, models and validators did not change. This is dependency injection paying off.
 
 ## 6. Python Core highlights (45–52 min)
 Short code snippets, each compared with JavaScript:
@@ -101,7 +101,7 @@ Short code snippets, each compared with JavaScript:
 |---|---|---|
 | Operator overloading | `Money` | `0.1 + 0.2` in JS = `0.30000000000000004`; `Money("0.10") + Money("0.20")` = `0.30` |
 | Decorators | `@log_execution_time` | One line above a function → timing in the log |
-| Generators | CSV export | `yield` streams rows one by one: low memory for large exports |
+| Generators | `export_service.expense_rows()` (Step 7, CSV to a file) | `yield` produces rows one by one: low memory for large exports |
 | Context managers | `with get_transaction()`, `with open()` | Commit/rollback and cleanup are guaranteed |
 | Comprehensions | filters, `to_dict` lists | `[e for e in expenses if e.user_id == 2]` vs `.filter(...)` |
 | Custom exceptions | `AppError` → 400/404/405/409/413 | One hierarchy maps directly to HTTP status codes |

@@ -1,6 +1,8 @@
 from collections import defaultdict
+from decimal import Decimal
 from functools import reduce
 
+from app.core.errors import ValidationError
 from app.models.money import Money
 
 
@@ -35,3 +37,48 @@ def top_expenses(expenses, n=5):
 def expenses_above(expenses, limit):
     """The expenses whose amount is greater than limit"""
     return list(filter(lambda e: e.amount > limit, expenses))
+
+
+ZERO = Decimal("0.00")
+
+
+class ReportService:
+    """Reports from the database (SQL). The functions above are the Step 6 in-memory version."""
+
+    def __init__(self, report_store, user_store):
+        self.report_store = report_store
+        self.user_store = user_store
+
+    def category_expenses(self, user_id, date_from=None, date_to=None):
+        self._check(user_id, date_from, date_to)
+        rows = self.report_store.category_totals(user_id, date_from, date_to)
+        return {
+            "user_id": user_id, "from": date_from, "to": date_to,
+            "categories": rows,
+            "total": sum((r["total"] for r in rows), ZERO),
+        }
+
+    def monthly_expenses(self, user_id, year):
+        self._check(user_id)
+        found = {r["month"]: r for r in self.report_store.monthly_totals(user_id, year)}
+        months = [
+            {"month": m,
+             "count": found[m]["count"] if m in found else 0,
+             "total": found[m]["total"] if m in found else ZERO}
+            for m in range(1, 13)
+        ]
+        return {"user_id": user_id, "year": year, "months": months,
+                "total": sum((m["total"] for m in months), ZERO)}
+
+    def balance(self, user_id, date_from=None, date_to=None):
+        self._check(user_id, date_from, date_to)
+        income = self.report_store.total_amount("incomes", "income_date", user_id, date_from, date_to)
+        expense = self.report_store.total_amount("expenses", "expense_date", user_id, date_from, date_to)
+        return {"user_id": user_id, "from": date_from, "to": date_to,
+                "income": income, "expense": expense, "balance": income - expense}
+
+    def _check(self, user_id, date_from=None, date_to=None):
+        """404 if the user does not exist; 400 if the date range is backwards."""
+        self.user_store.find_by_id(user_id)
+        if date_from and date_to and date_from > date_to:
+            raise ValidationError("'from' must be on or before 'to'")

@@ -14,6 +14,11 @@ class User:
             id=data.get("id"),
         )
 
+    @classmethod
+    def from_row(cls, row):
+        """Build a User from a database row (dict)."""
+        return cls(name=row["name"], email=row["email"], id=row["id"])
+
     def to_dict(self):
         return {"id": self.id, "name": self.name, "email": self.email}
 

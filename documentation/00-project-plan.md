@@ -182,39 +182,39 @@ BEGIN NEW.updated_at = now(); RETURN NEW; END; $$ LANGUAGE plpgsql;
 - `RESTRICT` on the category foreign key, so expenses cannot be orphaned.
 - Composite indexes match the most common query: one user's expenses in a date range.
 
-## 6. API Endpoint List (prefix `/api`)
+## 6. API Endpoint List (as built, 25 Dec)
+Every path except `/health` starts with `/api`. Any route can also return 400 for bad query parameters, 405 (with an `Allow` header) for a wrong method, 413 for a body over 1 MB, and 500 for an unexpected error (logged).
+
 | Method | Path | Purpose | Codes |
 |---|---|---|---|
-| GET | /health | Server and DB status | 200 |
-| POST | /users | Create user | 201, 400, 409 |
-| GET | /users?page&limit&search | List users | 200 |
-| GET | /users/{id} | Get user | 200, 404 |
-| PUT | /users/{id} | Update user | 200, 400, 404, 409 |
-| DELETE | /users/{id} | Delete user | 204, 404 |
-| POST | /categories | Create | 201, 400, 409 |
-| GET | /categories?user_id | List | 200 |
-| GET | /categories/{id} | Get | 200, 404 |
-| PUT | /categories/{id} | Update | 200, 400, 404, 409 |
-| DELETE | /categories/{id} | Delete | 204, 404, 409 (in use) |
-| POST | /expenses | Create | 201, 400, 404 |
-| GET | /expenses?user_id&category_id&from&to&min_amount&max_amount&search&sort&order&page&limit | List / filter | 200, 400 |
-| GET | /expenses/{id} | Get | 200, 404 |
-| PUT | /expenses/{id} | Update | 200, 400, 404 |
-| DELETE | /expenses/{id} | Delete | 204, 404 |
-| GET | /expenses/export?user_id&from&to | CSV download | 200 |
-| POST | /incomes | Add | 201, 400 |
-| GET | /incomes?user_id&from&to&page&limit | History | 200 |
-| GET | /incomes/{id} | Get | 200, 404 |
-| PUT | /incomes/{id} | Update | 200, 400, 404 |
-| DELETE | /incomes/{id} | Delete | 204, 404 |
-| GET | /reports/monthly-expenses?user_id&year | 12-month totals | 200 |
-| GET | /reports/monthly-income?user_id&year | 12-month totals | 200 |
-| GET | /reports/balance?user_id&from&to | Income, expense, balance | 200 |
-| GET | /reports/category-expenses?user_id&from&to | Totals by category | 200 |
+| GET | /health | Server and DB status | 200, 503 (DB down) |
+| GET | /api/users?search&page&size | List users (search in name or email) | 200 |
+| GET | /api/users/{id} | Get user | 200, 404 |
+| GET | /api/users/{id}/expenses?page&size | One user's expenses | 200, 404 |
+| POST | /api/users | Create user (name trimmed, email lowercased) | 201, 400, 409 |
+| PUT | /api/users/{id} | Update user | 200, 400, 404, 409 |
+| DELETE | /api/users/{id} | Delete user (cascades to their data) | 204, 404 |
+| GET | /api/categories?user_id&page&size | List categories | 200 |
+| GET | /api/categories/{id} | Get | 200, 404 |
+| POST | /api/categories | Create (name unique per user) | 201, 400, 409 |
+| PUT | /api/categories/{id} | Update | 200, 400, 404, 409 |
+| DELETE | /api/categories/{id} | Delete | 204, 404, 409 (in use) |
+| GET | /api/expenses?user_id&category_id&month&min_amount&page&size | List / filter (newest first) | 200, 400 |
+| GET | /api/expenses/{id} | Get | 200, 404 |
+| POST | /api/expenses | Create (category must belong to the user) | 201, 400 |
+| PUT | /api/expenses/{id} | Update | 200, 400, 404 |
+| DELETE | /api/expenses/{id} | Delete | 204, 404 |
+| GET | /api/reports/category-expenses?user_id&from&to | Totals by category | 200, 400, 404 |
+| GET | /api/reports/monthly-expenses?user_id&year | 12-month totals | 200, 400, 404 |
+| GET | /api/reports/balance?user_id&from&to | Income, expense, balance | 200, 400, 404 |
 
-**Standard response shapes:**
-- Success: `{ "data": ..., "meta": {page, limit, total, pages} }`
-- Error: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": {field: msg} } }`
+**Not built:** the Incomes API and the monthly-income report (optional, last in the cut order; income data exists in the seed and is used by the balance report), the CSV download endpoint (dropped 25 Dec; CSV stays as the Step 7 file export), and the `search`/`sort`/`max_amount`/date-range filters on expenses (replaced by `month` and `min_amount`).
+
+**Response shapes:**
+- One item: the object itself, e.g. `{"id": 1, "name": "Ravi", "email": "ravi@example.com"}`. DELETE returns 204 with no body.
+- A list: `{"data": [...], "count": 5, "page": 1, "pages": 4, "size": 5, "total": 18}`.
+- An error: `{"error": "validation_error", "message": "Invalid expense data", "details": {"amount": "must be greater than 0"}}`. The codes are `validation_error`, `not_found`, `conflict`, `method_not_allowed`, `payload_too_large` and `internal_error`.
+- Money is a string with 2 decimals (`"250.50"`), and dates are `YYYY-MM-DD`.
 
 ## 7. Folder Structure
 ```
@@ -229,7 +229,6 @@ expense-management-poc/
 │   │   └── router.py            # Router + @route decorator
 │   ├── config/settings.py       # reads env vars → Settings object
 │   ├── routes/                  # route registration per module (users.py, expenses.py…)
-│   ├── controllers/             # HTTP layer per module
 │   ├── services/                # business logic per module
 │   ├── models/                  # User, Category, Expense, Income, Money, Page
 │   ├── database/
@@ -237,7 +236,6 @@ expense-management-poc/
 │   │   ├── repositories/        # BaseRepository + one per table
 │   │   └── schema.sql / seed.sql
 │   ├── utils/                   # logger.py, pagination.py, dates.py, decorators.py, env.py
-│   ├── exceptions/              # AppError hierarchy
 │   └── validators/              # per-module validators + reusable rules
 ├── tests/  unit/ integration/   # unittest (built-in), pytest optional
 ├── logs/                        # git-ignored log files
@@ -248,6 +246,7 @@ expense-management-poc/
 ├── requirements.txt             # psycopg[binary], psycopg_pool (only external deps)
 └── README.md
 ```
+**Clean-up (25 Dec):** `controllers/` and `exceptions/` were removed, because they stayed empty. The route functions in `routes/` act as the controllers, and the `AppError` hierarchy lives in `core/errors.py` so that `core/` stays separable.
 Small additions to your suggested structure: `core/` (the "mini framework" we build: request parsing, routing, responses), plus `data/` for JSON storage (Phase 3) and CSV exports. Before creating each folder, I will explain what it is for.
 **Scope decision: no `cli/`.** Phase 2 topics are built directly as the `app/` layers and checked with unit tests.
 

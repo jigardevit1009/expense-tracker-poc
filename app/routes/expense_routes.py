@@ -4,11 +4,12 @@ from math import ceil
 from app.core.errors import ValidationError
 from app.core.response import Response
 from app.core.router import APIGroup
-from app.services.expense_service import ExpenseService
+from app.database.repositories.category_repository import CategoryRepository
 from app.database.repositories.expense_repository import ExpenseRepository
+from app.services.expense_service import ExpenseService
 
 group = APIGroup("/api/expenses")
-service = ExpenseService(ExpenseRepository())
+service = ExpenseService(ExpenseRepository(), CategoryRepository())
 
 
 @group.get("")
@@ -17,8 +18,12 @@ def list_expenses(request):
     size = request.get_int("size", default=20, minimum=1, maximum=100)
     category_id = request.get_int("category_id", minimum=1)
     user_id = request.get_int("user_id", minimum=1)
+    min_amount = request.get_int("min_amount", minimum=1)
     year, month = _parse_month(request.query.get("month"))
-    expenses, total = service.list_expenses(category_id, user_id, year, month, page, size)
+    expenses, total = service.list_expenses(
+        category_id=category_id, user_id=user_id, year=year, month=month,
+        min_amount=min_amount, page=page, size=size,
+    )
     return Response(200, {
         "data": [e.to_dict() for e in expenses],
         "count": len(expenses),

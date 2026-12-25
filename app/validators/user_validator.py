@@ -26,7 +26,7 @@ class UserValidator:
             error["email"] = "is required"
         elif len(email.strip()) > MAX_EMAIL:
             error["email"] = f"must be at most {MAX_EMAIL} characters"
-        elif not UserValidator.is_valid_email(email):
+        elif not UserValidator.is_valid_email(email.strip()):
             error["email"] = "must be a valid email address"
 
         if error:
