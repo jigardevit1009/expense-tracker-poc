@@ -32,7 +32,7 @@
 - What you'll see today: the architecture, a live API, the database layer, and the Python features I used.
 
 ## 2. Architecture (5–12 min)
-**Show:** layer diagram, then the folder structure in VS Code.
+**Show:** layer diagram ([diagrams/architecture.svg](diagrams/architecture.svg); Mermaid version and the request sequence in [architecture.md](architecture.md)), then the folder structure in VS Code.
 ```
 Postman → http.server → minihttp/handler → Router → routes (controller)
         → Service (business rules) → Repository (SQL) → PostgreSQL
@@ -86,7 +86,7 @@ Run the Postman collection [`postman/Expense-POC.postman_collection.json`](../po
 
 ## 5. PostgreSQL (35–45 min)
 **Show:**
-1. **ERD** (users → categories → expenses, users → incomes). Explain:
+1. **ERD** ([diagrams/erd.svg](diagrams/erd.svg); details in [erd.md](erd.md)) (users → categories → expenses, users → incomes). Explain:
    - `NUMERIC(12,2)` for money,
    - the `ON DELETE RESTRICT` foreign key (why #13 returned 409),
    - indexes matched to the main query.

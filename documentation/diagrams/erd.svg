@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1280" height="720" fill="#ffffff"/>
+<text x="40" y="52" font-size="30" font-weight="600" fill="#1f2933">Database: 4 tables in PostgreSQL</text>
+<text x="40" y="84" font-size="17" fill="#52606d">Every row belongs to a user · money is NUMERIC(12,2) · the database enforces the rules, not only Python</text>
+<polyline points="360,180 520,180" fill="none" stroke="#495057" stroke-width="2"/>
+<text x="440" y="170" font-size="13" font-weight="600" fill="#495057" text-anchor="middle">1 : N · CASCADE</text>
+<text x="372" y="200" font-size="14" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<text x="508" y="200" font-size="14" font-weight="700" fill="#495057" text-anchor="middle">N</text>
+<polyline points="210,270 210,400" fill="none" stroke="#495057" stroke-width="2"/>
+<text x="222" y="340" font-size="13" font-weight="600" fill="#495057" text-anchor="start">1 : N · CASCADE</text>
+<text x="198" y="288" font-size="14" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<text x="198" y="392" font-size="14" font-weight="700" fill="#495057" text-anchor="middle">N</text>
+<polyline points="360,250 440,250 440,470 520,470" fill="none" stroke="#495057" stroke-width="2"/>
+<text x="452" y="362" font-size="13" font-weight="600" fill="#495057" text-anchor="start">1 : N · CASCADE</text>
+<text x="372" y="244" font-size="14" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<text x="508" y="464" font-size="14" font-weight="700" fill="#495057" text-anchor="middle">N</text>
+<polyline points="680,276 680,400" fill="none" stroke="#c92a2a" stroke-width="2"/>
+<text x="692" y="340" font-size="13" font-weight="600" fill="#c92a2a" text-anchor="start">1 : N · RESTRICT</text>
+<text x="668" y="294" font-size="14" font-weight="700" fill="#495057" text-anchor="middle">1</text>
+<text x="668" y="392" font-size="14" font-weight="700" fill="#495057" text-anchor="middle">N</text>
+<rect x="60" y="120" width="300" height="152" rx="10" fill="#ffffff" stroke="#2f9e44" stroke-width="2"/>
+<path d="M60,160 v-30 a10,10 0 0,1 10,-10 h280 a10,10 0 0,1 10,10 v30 z" fill="#2f9e44"/>
+<text x="76" y="147" font-size="18" font-weight="700" fill="#ffffff">users</text>
+<rect x="72" y="170" width="30" height="18" rx="4" fill="#fff3bf" stroke="#e67700"/>
+<text x="87" y="183" font-size="11" font-weight="700" fill="#e67700" text-anchor="middle">PK</text>
+<text x="112" y="184" font-size="14" fill="#1f2933">id</text>
+<text x="346" y="184" font-size="13" fill="#868e96" text-anchor="end">BIGSERIAL</text>
+<rect x="62" y="192" width="296" height="26" fill="#f8f9fa"/>
+<text x="112" y="210" font-size="14" fill="#1f2933">name</text>
+<text x="346" y="210" font-size="13" fill="#868e96" text-anchor="end">VARCHAR(100)</text>
+<rect x="72" y="222" width="30" height="18" rx="4" fill="#f3f0ff" stroke="#6741d9"/>
+<text x="87" y="235" font-size="11" font-weight="700" fill="#6741d9" text-anchor="middle">UQ</text>
+<text x="112" y="236" font-size="14" fill="#1f2933">email</text>
+<text x="346" y="236" font-size="13" fill="#868e96" text-anchor="end">VARCHAR(255)</text>
+<rect x="62" y="244" width="296" height="26" fill="#f8f9fa"/>
+<text x="112" y="262" font-size="14" fill="#1f2933">created_at, updated_at</text>
+<text x="346" y="262" font-size="13" fill="#868e96" text-anchor="end">TIMESTAMPTZ</text>
+<rect x="520" y="120" width="320" height="178" rx="10" fill="#ffffff" stroke="#2f9e44" stroke-width="2"/>
+<path d="M520,160 v-30 a10,10 0 0,1 10,-10 h300 a10,10 0 0,1 10,10 v30 z" fill="#2f9e44"/>
+<text x="536" y="147" font-size="18" font-weight="700" fill="#ffffff">categories</text>
+<rect x="532" y="170" width="30" height="18" rx="4" fill="#fff3bf" stroke="#e67700"/>
+<text x="547" y="183" font-size="11" font-weight="700" fill="#e67700" text-anchor="middle">PK</text>
+<text x="572" y="184" font-size="14" fill="#1f2933">id</text>
+<text x="826" y="184" font-size="13" fill="#868e96" text-anchor="end">BIGSERIAL</text>
+<rect x="522" y="192" width="316" height="26" fill="#f8f9fa"/>
+<rect x="532" y="196" width="30" height="18" rx="4" fill="#e7f5ff" stroke="#1971c2"/>
+<text x="547" y="209" font-size="11" font-weight="700" fill="#1971c2" text-anchor="middle">FK</text>
+<text x="572" y="210" font-size="14" fill="#1f2933">user_id</text>
+<text x="826" y="210" font-size="13" fill="#868e96" text-anchor="end">BIGINT</text>
+<text x="572" y="236" font-size="14" fill="#1f2933">name</text>
+<text x="826" y="236" font-size="13" fill="#868e96" text-anchor="end">VARCHAR(50)</text>
+<rect x="522" y="244" width="316" height="26" fill="#f8f9fa"/>
+<text x="572" y="262" font-size="14" fill="#1f2933">description</text>
+<text x="826" y="262" font-size="13" fill="#868e96" text-anchor="end">VARCHAR(255)</text>
+<text x="572" y="288" font-size="14" fill="#1f2933">created_at, updated_at</text>
+<text x="826" y="288" font-size="13" fill="#868e96" text-anchor="end">TIMESTAMPTZ</text>
+<rect x="60" y="400" width="300" height="230" rx="10" fill="#ffffff" stroke="#2f9e44" stroke-width="2"/>
+<path d="M60,440 v-30 a10,10 0 0,1 10,-10 h280 a10,10 0 0,1 10,10 v30 z" fill="#2f9e44"/>
+<text x="76" y="427" font-size="18" font-weight="700" fill="#ffffff">incomes</text>
+<rect x="72" y="450" width="30" height="18" rx="4" fill="#fff3bf" stroke="#e67700"/>
+<text x="87" y="463" font-size="11" font-weight="700" fill="#e67700" text-anchor="middle">PK</text>
+<text x="112" y="464" font-size="14" fill="#1f2933">id</text>
+<text x="346" y="464" font-size="13" fill="#868e96" text-anchor="end">BIGSERIAL</text>
+<rect x="62" y="472" width="296" height="26" fill="#f8f9fa"/>
+<rect x="72" y="476" width="30" height="18" rx="4" fill="#e7f5ff" stroke="#1971c2"/>
+<text x="87" y="489" font-size="11" font-weight="700" fill="#1971c2" text-anchor="middle">FK</text>
+<text x="112" y="490" font-size="14" fill="#1f2933">user_id</text>
+<text x="346" y="490" font-size="13" fill="#868e96" text-anchor="end">BIGINT</text>
+<text x="112" y="516" font-size="14" fill="#1f2933">source</text>
+<text x="346" y="516" font-size="13" fill="#868e96" text-anchor="end">VARCHAR(100)</text>
+<rect x="62" y="524" width="296" height="26" fill="#f8f9fa"/>
+<text x="112" y="542" font-size="14" fill="#1f2933">amount</text>
+<text x="346" y="542" font-size="13" fill="#868e96" text-anchor="end">NUMERIC(12,2)</text>
+<text x="112" y="568" font-size="14" fill="#1f2933">description</text>
+<text x="346" y="568" font-size="13" fill="#868e96" text-anchor="end">VARCHAR(255)</text>
+<rect x="62" y="576" width="296" height="26" fill="#f8f9fa"/>
+<text x="112" y="594" font-size="14" fill="#1f2933">income_date</text>
+<text x="346" y="594" font-size="13" fill="#868e96" text-anchor="end">DATE</text>
+<text x="112" y="620" font-size="14" fill="#1f2933">created_at, updated_at</text>
+<text x="346" y="620" font-size="13" fill="#868e96" text-anchor="end">TIMESTAMPTZ</text>
+<rect x="520" y="400" width="320" height="230" rx="10" fill="#ffffff" stroke="#2f9e44" stroke-width="2"/>
+<path d="M520,440 v-30 a10,10 0 0,1 10,-10 h300 a10,10 0 0,1 10,10 v30 z" fill="#2f9e44"/>
+<text x="536" y="427" font-size="18" font-weight="700" fill="#ffffff">expenses</text>
+<rect x="532" y="450" width="30" height="18" rx="4" fill="#fff3bf" stroke="#e67700"/>
+<text x="547" y="463" font-size="11" font-weight="700" fill="#e67700" text-anchor="middle">PK</text>
+<text x="572" y="464" font-size="14" fill="#1f2933">id</text>
+<text x="826" y="464" font-size="13" fill="#868e96" text-anchor="end">BIGSERIAL</text>
+<rect x="522" y="472" width="316" height="26" fill="#f8f9fa"/>
+<rect x="532" y="476" width="30" height="18" rx="4" fill="#e7f5ff" stroke="#1971c2"/>
+<text x="547" y="489" font-size="11" font-weight="700" fill="#1971c2" text-anchor="middle">FK</text>
+<text x="572" y="490" font-size="14" fill="#1f2933">user_id</text>
+<text x="826" y="490" font-size="13" fill="#868e96" text-anchor="end">BIGINT</text>
+<rect x="532" y="502" width="30" height="18" rx="4" fill="#e7f5ff" stroke="#1971c2"/>
+<text x="547" y="515" font-size="11" font-weight="700" fill="#1971c2" text-anchor="middle">FK</text>
+<text x="572" y="516" font-size="14" fill="#1f2933">category_id</text>
+<text x="826" y="516" font-size="13" fill="#868e96" text-anchor="end">BIGINT</text>
+<rect x="522" y="524" width="316" height="26" fill="#f8f9fa"/>
+<text x="572" y="542" font-size="14" fill="#1f2933">amount</text>
+<text x="826" y="542" font-size="13" fill="#868e96" text-anchor="end">NUMERIC(12,2)</text>
+<text x="572" y="568" font-size="14" fill="#1f2933">description</text>
+<text x="826" y="568" font-size="13" fill="#868e96" text-anchor="end">VARCHAR(255)</text>
+<rect x="522" y="576" width="316" height="26" fill="#f8f9fa"/>
+<text x="572" y="594" font-size="14" fill="#1f2933">expense_date</text>
+<text x="826" y="594" font-size="13" fill="#868e96" text-anchor="end">DATE</text>
+<text x="572" y="620" font-size="14" fill="#1f2933">created_at, updated_at</text>
+<text x="826" y="620" font-size="13" fill="#868e96" text-anchor="end">TIMESTAMPTZ</text>
+<rect x="890" y="120" width="350" height="500" rx="12" fill="#fff4e6" stroke="#e8590c" stroke-width="1.5"/>
+<text x="910" y="154" font-size="18" font-weight="700" fill="#d9480f">Rules the database enforces</text>
+<text x="910" y="194" font-size="15" font-weight="600" fill="#1f2933">CHECK (amount &gt; 0)</text>
+<text x="910" y="215" font-size="13" fill="#52606d">on expenses and incomes</text>
+<text x="910" y="246" font-size="15" font-weight="600" fill="#1f2933">UNIQUE (email)</text>
+<text x="910" y="267" font-size="13" fill="#52606d">duplicate email → API 409</text>
+<text x="910" y="298" font-size="15" font-weight="600" fill="#1f2933">UNIQUE (user_id, name)</text>
+<text x="910" y="319" font-size="13" fill="#52606d">category names are per user → 409</text>
+<text x="910" y="350" font-size="15" font-weight="600" fill="#1f2933">ON DELETE CASCADE</text>
+<text x="910" y="371" font-size="13" fill="#52606d">delete a user → their rows go too</text>
+<text x="910" y="402" font-size="15" font-weight="600" fill="#1f2933">ON DELETE RESTRICT</text>
+<text x="910" y="423" font-size="13" fill="#52606d">category in use cannot be deleted → 409</text>
+<text x="910" y="454" font-size="15" font-weight="600" fill="#1f2933">NUMERIC(12,2)</text>
+<text x="910" y="475" font-size="13" fill="#52606d">exact money · Python Decimal, never float</text>
+<text x="910" y="506" font-size="15" font-weight="600" fill="#1f2933">Indexes</text>
+<text x="910" y="527" font-size="13" fill="#52606d">(user_id, date) on expenses and incomes, category_id</text>
+<text x="910" y="558" font-size="15" font-weight="600" fill="#1f2933">Trigger set_updated_at()</text>
+<text x="910" y="579" font-size="13" fill="#52606d">keeps updated_at current on UPDATE</text>
+<text x="40" y="690" font-size="15" fill="#52606d">Source: app/database/schema.sql · reset the demo data with schema.sql + seed.sql (2 users · 6 categories · 18 expenses · 5 incomes)</text>
+</svg>

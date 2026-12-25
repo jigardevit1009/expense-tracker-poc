@@ -40,3 +40,5 @@ python -m app.database.transaction_demo
 | `documentation` | Step guides, project plan, demo plan |
 
 Request flow: `http.server → minihttp handler → Router → route → service → repository → PostgreSQL`.
+
+Diagrams: [architecture](documentation/architecture.md) ([SVG](documentation/diagrams/architecture.svg)) · [database ERD](documentation/erd.md) ([SVG](documentation/diagrams/erd.svg)).
