@@ -5,15 +5,9 @@ Context for Claude Code sessions in this project.
 ## What this project is
 A **learning POC**: an Expense & Finance Management System. The developer is learning **Python Core** by building it. They already know JavaScript, React, Node.js/Express, MySQL, and basic Java/Spring Boot. The finished POC will be shown to their team in a **60-minute demo** (changed from 30 min on 22 Dec; agenda in [documentation/demo-plan-60min.md](documentation/demo-plan-60min.md)).
 
-**Deadline: the whole POC must be finished before 25 Dec 2026** (24 Dec is the last working day; set on 14 Dec 2026, about 11 days for ~22 lessons). Keep the pace; if behind, cut in this order: Incomes module → reports down to 2 → JSON storage (use an in-memory dict) → slides. Never cut the core: models, decorators, generators, router, PostgreSQL with parameterized queries and transactions, error handling.
-
 **Time available:** 4–5 hours per weekday; weekends optional (buffer only, use if behind by Fri 18 Dec). Lesson format from 14 Dec: combine sub-parts, one exercise + 2 questions per step, full explanations only for concepts new to Python.
 
 **Update 25 Dec: demo window is Mon 28 – Thu 31 Dec 2026 (exact day not fixed).** Plan for the earliest day: the demo pack must be ready by the morning of Mon 28 Dec. All code is done; only the demo pack remains.
-
-**Update 24 Dec:** Steps 13–16 slipped on Wed 23 (only Step 13 files written). The demo is **after the holidays** (exact date not set yet), so the cut order is not applied. Thu 24: finish Step 13 (run schema/seed) + Steps 14–16 (PostgreSQL core). After the holidays: Phase 5 (Users, Categories with 409, Reports, CSV endpoint, health; Incomes last), Phase 6 tests, Phase 7 demo pack + rehearsal. Ask for the demo date to plan the remaining days.
-
-**Old schedule (revised 22 Dec; developer chose to keep the full scope and deadline, with longer days):** Mon 21 Steps 5B–9 (done) · Tue 22 Step 10 (router) + Step 11 (Expenses CRUD over HTTP, file store) + Step 12 if time · Wed 23 Steps 13–16 (PostgreSQL; install it before starting) · Thu 24 Phase 5 essentials + Phase 6 tests + Phase 7 demo pack + rehearsal. If Wed slips, apply the cut order above.
 
 The full approved plan is in [documentation/00-project-plan.md](documentation/00-project-plan.md). It covers architecture, feature list, topic mapping, DB schema, endpoints, roadmap, and the demo agenda. Read it before starting a new step.
 
@@ -25,18 +19,61 @@ The full approved plan is in [documentation/00-project-plan.md](documentation/00
 - **Database (Phase 4):** PostgreSQL + `psycopg` (v3) + `psycopg_pool`. Use parameterized queries only. Money is `Decimal` in Python and `NUMERIC(12,2)` in SQL, never `float`.
 - **Reusable base routing:** `minihttp/` (formerly `app/core/`) is a generic mini framework (Router, `APIGroup`, decorators, Request/Response, central error handler, middleware). `BaseRepository` / `BaseCRUDService` make each new API a few small files.
 - **Keep `minihttp/` separable:** it must never import from `app/` (standard library only, relative imports inside). Config such as port, host and body-size limit is passed in, not read from `app/config`. Generic errors (`AppError` etc.) live in `minihttp/errors.py`. **Done 25 Dec:** moved from `app/core/` to the top-level package `minihttp/` (option A); the app imports `from minihttp.<module> import ...`.
-- Only external dependencies: `psycopg[binary]`, `psycopg_pool`.
+- Only external dependencies: `psycopg[binary]`, `psycopg_pool`. Dev-only tools (ruff, added 25 Dec) go in `requirements-dev.txt`, not `requirements.txt`.
 
 ## Structure
 Top level: `minihttp/` (the framework) and `app/` (the Expense API).
 `app/` holds: `main.py`, `config/`, `routes/` (route functions are the controllers; `helpers.py` = paging/query helpers), `services/`, `models/`, `database/repositories/`, `utils/` (`logger`, `decorators`, `dates`), `validators/` (`rules.py` = shared checks). (`controllers/`, `exceptions/` and `hello_routes.py` were removed in the 25 Dec clean-up; errors live in `minihttp/errors.py`.)
 Code style (25 Dec): every module starts with a docstring saying what it is for; every class/function has a docstring; imports are grouped stdlib → third-party (psycopg) → `minihttp` → `app`.
-Also: `tests/unit`, `tests/integration`, `logs/`, `data/` (JSON storage and CSV exports; git-ignored), and `documentation/`.
+Also: `tests/unit`, `tests/integration`, `logs/`, `data/` (JSON storage and CSV exports; git-ignored), `examples/` (Books API on `minihttp`), `postman/`, `documentation/` (step guides, plan, demo pack) and `docs/` (feature docs + code-review reports).
 
 ## Environment
 - Windows. The developer uses **Command Prompt (cmd)**. Activate the venv with `.venv\Scripts\activate.bat` (PowerShell: `.\.venv\Scripts\Activate.ps1`).
 - Python 3.14 from the Python Install Manager. Plain `pip` is **not** on PATH outside the venv, so use `python -m pip`.
 - The venv is `.venv/` in the project root.
+
+## Experience
+- Team: **0–3 years**. Code Claude writes: simple, explicit code · small single-purpose functions · no clever one-liners, metaprogramming or patterns the project does not already use · a short "why" comment on non-obvious lines · explain each change step by step
+
+## Commands
+| Task | Command |
+| --- | --- |
+| install | `python -m pip install -r requirements.txt` · dev tools: `python -m pip install -r requirements-dev.txt` |
+| run | `python -m app.main` (API on `http://127.0.0.1:8000`, try `/health`) |
+| lint | `python -m ruff check app minihttp tests examples` (fix: `--fix`) — baseline 8 pre-existing errors |
+| build check | `python -m compileall -q app minihttp examples` |
+| tests | `python -m unittest discover -s tests` (10 tests) |
+| DB reset | pgAdmin: run `app/database/schema.sql`, then `seed.sql` |
+| audit | TODO: confirm (none installed) |
+
+## Env, database, testing, git
+- Secrets only in `.env` (git-ignored, never read by Claude); keys listed in `.env.example`; read through `app/config/settings.py`.
+- Database: PostgreSQL `expense_db` (psycopg 3 + pool). Seed data: 2 users / 6 categories / 18 expenses / 5 incomes; tests that write must clean up.
+- Tests: `tests/unit/test_<module>.py` (no DB), `tests/integration/` (real DB).
+- Git: work on `develop`, review base `main` (`.claude/review-config.json`); commit headers are one imperative sentence; no hooks; ticket/branch checks off.
+
+## Skills and commands
+| Name | Use |
+| --- | --- |
+| `code-guidelines/core-skills` | when writing code (incl. API + error rules); generated, locked — never edit |
+| `code-guidelines/project-specific` | the project lead's rules; win on conflict |
+| `project-code-review` | when reviewing |
+| `/review-code` | review (focus `/review-code security`, PR `/review-code 12`, fix mode `--fix-all` / `--fix <IDs>`) |
+| `/feature-docs` | create / update `docs/features/<feature>.md` |
+| `/setup-project-context` | regenerate the toolkit |
+
+## Docs
+- `docs/README.md` = index of feature docs (`docs/features/`) and review reports (`docs/code-review/`, register `open-issues.md`).
+- Docs first: read `docs/README.md` + the feature doc before changing code; after new / enhanced functionality ask whether to run `/feature-docs`.
+
+## Rules for Claude
+- Read `docs/README.md` + the feature doc before changing code.
+- Before coding read `.claude/skills/code-guidelines/core-skills/SKILL.md`, then `.claude/skills/code-guidelines/project-specific/SKILL.md`.
+- Header comment on new / updated functionality, author from `git config user.name` (`project-rules.md › Header comment`).
+- Write code for the Experience years (0–3); it never relaxes security, validation, tests, lint, header comments or project rules.
+- Reviews always run as a reviewer with 10+ years of experience, whatever the Experience years.
+- Never edit `core-skills/` (generated + locked); project rules go in `project-specific/`.
+- Run ruff + compileall after changes; never commit unless asked; never `--no-verify`; security checklist on every change.
 
 ## How to teach (important)
 - Simple English. Explain new concepts with Node.js/JavaScript comparisons.
@@ -44,46 +81,9 @@ Also: `tests/unit`, `tests/integration`, `logs/`, `data/` (JSON storage and CSV 
 - For each step: explain the concept → small code piece → line-by-line explanation, including what happens internally and why → have the developer run it → an exercise → 2-3 understanding-check questions. Wait for their answers before moving on.
 - Explain the reason behind design decisions.
 - Update `documentation/` as features are built (it feeds the team demo).
+- Teaching note (24 Dec): the developer often answers "no idea" to the understanding questions. Ask simpler, concrete questions (predict an output, pick from 2 options) instead of open "why" questions.
 
 ## Progress
-- [x] Phase 1: Planning (approved)
-- [x] Phase 2, Step 1: Project setup (structure, venv, `app/main.py`). Guide: [documentation/01-project-setup.md](documentation/01-project-setup.md)
-- [x] Phase 2, Step 2: models (`Money` with operator overloading, `User`, `Expense` with `from_dict`/`to_dict`, `is_in_month`). Guide: [documentation/02-models.md](documentation/02-models.md)
-- [x] Phase 2, Step 3: custom exceptions (`app/core/errors.py`: `AppError` → 400/401/404/409) and validators (`ExpenseValidator`, `UserValidator`). Guide: [documentation/03-exceptions-and-validators.md](documentation/03-exceptions-and-validators.md)
-- [x] Phase 2, Step 4: JSON file storage (`app/database/file_store.py`, `FileExpenseStore` with create/find_all/find_by_id/update/delete). Guide: [documentation/04-json-file-storage.md](documentation/04-json-file-storage.md)
-- [x] Phase 2, Step 5: logging (`app/utils/logger.py`) and `@log_execution_time` (`app/utils/decorators.py`, applied to `FileExpenseStore.create/find_all`). Guide: [documentation/05-logging-and-decorators.md](documentation/05-logging-and-decorators.md)
-- [x] Phase 2, Step 6: reports (`app/services/report_service.py`) + unit tests (`tests/unit/test_money.py`, `test_reports.py`; 9 tests OK). Guide: [documentation/06-reports-and-unit-tests.md](documentation/06-reports-and-unit-tests.md)
-- [x] Phase 2, Step 7: generators (`app/services/export_service.py` CSV export, `report_service.expenses_in_month`; 10 tests OK). The `Page` iterator lesson was dropped on 21 Dec to save time; pagination will use list slicing in the API. Guide: [documentation/07-generators-and-csv-export.md](documentation/07-generators-and-csv-export.md)
-- [x] **Phase 2 complete (21 Dec).**
-- [x] Phase 3, Step 8: first `http.server` in `app/main.py` (`HelloHandler` with `do_GET` / `do_POST` echo, `ThreadingHTTPServer`, logging override). Guide: [documentation/08-first-http-server.md](documentation/08-first-http-server.md)
-- [x] Phase 3, Step 9: `Request` / `Response` in `app/core/` (`urlsplit` + `parse_qs`, lazy `json()`, `max_body_bytes` → 413 `PayloadTooLargeError`, `json.dumps(default=str)`), central `except AppError` in `HelloHandler._handle`. Guide: [documentation/09-request-response.md](documentation/09-request-response.md)
-- [x] Phase 3, Step 10: generic Router (`app/core/router.py`: `{id:int}` → regex named groups, `APIGroup` + `@group.get/post/put/delete`, 404/405 with `Allow`), `app/core/handler.py` (`make_handler(router, max_body_bytes)`, `AppError` → 4xx, other exceptions → logged 500), `app/routes/hello_routes.py` test routes, `main.build_router()`. Middleware chain not built (deferred; add only if time). Guide: [documentation/10-router.md](documentation/10-router.md)
-- [x] Phase 3, Step 11: Expenses CRUD over HTTP (`app/services/expense_service.py` with injected store, `app/routes/expense_routes.py` (route functions are the controllers; `controllers/` unused), `do_PATCH` → JSON 405). Expenses instead of Users/Categories because the store and validator existed. Guide: [documentation/11-expenses-crud-api.md](documentation/11-expenses-crud-api.md)
-- [x] Phase 3, Step 12: query params (`Request.get_int` in core; `page`/`size` (max 100) with list slicing; filters `category_id`, `user_id`, `month=YYYY-MM`; response `{"data", "count", "page", "pages", "size", "total"}`). Guide: [documentation/12-query-params-pagination.md](documentation/12-query-params-pagination.md)
-- [x] **Phase 3 complete (22 Dec).**
-- [x] Phase 4, Step 13: PostgreSQL 17 installed; `app/database/schema.sql` (4 tables, CHECK/UNIQUE/FK CASCADE+RESTRICT, indexes, `set_updated_at` trigger; re-runnable with DROP) and `seed.sql` (2 users, 6 categories, 18 expenses, 5 incomes) run in `expense_db`; `app/config/settings.py` (own `.env` loader, `Settings` with masked `__repr__`), `.env` + `.env.example`. Constraint errors mapped (Unique → 409, FK on delete → 409). Guide: [documentation/13-database-schema-and-config.md](documentation/13-database-schema-and-config.md)
-- [x] Phase 4, Step 14: `app/database/connection.py` (`get_connection()` with `dict_row`), parameterized queries (`%s` + tuple), `app/database/sql_injection_demo.py` (unsafe f-string leaks all users vs safe `%s`; safe `ILIKE` search with `%` in the value). Run: `python -m app.database.sql_injection_demo`. Guide: [documentation/14-psycopg-and-sql-injection.md](documentation/14-psycopg-and-sql-injection.md)
-- [x] Phase 4, Step 15: `connection.py` gains `open_pool()` / `close_pool()` (`ConnectionPool`, min 1 / max 5, `dict_row`) and the `@contextmanager get_transaction()` (commit on success, rollback + re-raise on any exception). `app/database/transaction_demo.py` proves commit, FK-error rollback and Python-error rollback, then cleans up. Id gaps from sequences explained. The developer said "no idea" to both questions; explained with a printed trace (A→B→block→C/D→E). Guide: [documentation/15-connection-pool-and-transactions.md](documentation/15-connection-pool-and-transactions.md)
-- [x] Phase 4, Step 16: `app/database/repositories/base_repository.py` (generic CRUD with `psycopg.sql.Identifier`, `RETURNING *`, `rowcount`; `ForeignKeyViolation` → `ValidationError` 400 in create/update) + `expense_repository.py` (4 class attributes + `to_values`), `Expense.from_row`, `open_pool()`/`close_pool()` in `main.py`, one-line swap in `expense_routes.py`. All endpoints verified on PostgreSQL. Exercise completed by Claude at the developer's request; the developer said "no idea" to both questions (answers explained). Guide: [documentation/16-repository-and-the-swap.md](documentation/16-repository-and-the-swap.md)
-- [x] Phase 4, Step 16b (25 Dec): `ExpenseRepository.find_page()` builds `WHERE` from fixed condition strings + a params list (`user_id`, `category_id`, month as a date range, `min_amount`), `ORDER BY expense_date DESC, id DESC LIMIT/OFFSET`, `COUNT(*)` for total; `ExpenseService.list_expenses` delegates; route uses keyword arguments. Results identical to the Python version. Exercise (`min_amount`) completed by Claude at the developer's request. Guide: [documentation/16b-filters-and-paging-in-sql.md](documentation/16b-filters-and-paging-in-sql.md)
-- [x] **Phase 4 complete (25 Dec).**
-- [ ] **Pending task list for the demo (25 Dec, 28 tasks, ~14.5h):** A. code: Users API (409 email), Categories API (409 name / in use), health, 2 SQL reports, CSV endpoint, category-belongs-to-user rule, (extra 2 reports, Incomes); B. tests: service unit test with a fake repo, integration test, security check; C. clean-up: remove `hello_routes.py`, empty `controllers/` + `exceptions/`, use `settings.host/port`, update plan doc response shapes, **git commit**; D. demo pack: Postman collection, README, architecture diagram, ERD, Books API script, slides, demo script, backup screenshots, DB reset, rehearsal.
-- [x] Phase 5, Step 17 (25 Dec): Users API. `BaseRepository` gains `unique_messages`, the `@contextmanager _db_errors()` (FK → 400, `UniqueViolation` → 409 by constraint name) and shared `_find_page()`; `ExpenseRepository.find_page` uses it. `UserRepository` (search name/email with `ILIKE`), `UserService._clean` (trim + lowercase email), `user_routes.py` CRUD + `GET /api/users/{id}/expenses` (404 if user missing; exercise completed by Claude at the developer's request). Validator fix: `is_valid_email(email.strip())`. Guide: [documentation/17-users-api.md](documentation/17-users-api.md)
-- [x] Phase 5, Step 18 (25 Dec): Categories API (`Category` model, `CategoryValidator`, `CategoryRepository` with `user_id` filter + `ORDER BY user_id, name`, `CategoryService`, `category_routes.py`). `_db_errors(deleting=False)`: FK on delete → 409 "in use". Exercise (completed by Claude at the developer's request): `ExpenseService(store, category_store)._check_category_owner` → 400 if the category belongs to another user or does not exist. Questions: Q1 wrong (answered 409; per-user UNIQUE allows it → 201), Q2 right. Guide: [documentation/18-categories-api.md](documentation/18-categories-api.md)
-- [x] Phase 5, Step 19 (25 Dec): `GET /health` (`check_database(timeout=2)` in `connection.py`; 200 up / 503 down). `ReportRepository` (`category_totals` with `LEFT JOIN` + `COALESCE` + date filter in `ON`; `monthly_totals` with `EXTRACT` + `GROUP BY`; `total_amount(table, date_column, ...)` with `sql.Identifier`) and `ReportService` (added below the Step 6 functions in `report_service.py`; 12 months filled with a dict comprehension). Routes `/api/reports/category-expenses`, `/monthly-expenses`, `/balance` (exercise, completed by Claude at the developer's request). Both questions answered right. Guide: [documentation/19-health-and-sql-reports.md](documentation/19-health-and-sql-reports.md)
-- [-] **CSV export endpoint: dropped (25 Dec, the developer's decision).** Not built; CSV stays as the Step 7 file export (`export_service.export_csv`). Demo plan row 16 now shows the balance report instead. Do not re-propose it.
-- [-] **Phase 6 tests: skipped (25 Dec, the developer's decision, option C).** No service/integration/security tests are added; the demo runs the existing 10 unit tests (`test_money`, `test_reports`). A tested draft (fake repository + 13 service tests) exists only in the scratchpad. Do not re-propose unless asked.
-- [x] Clean-up (25 Dec): removed `hello_routes.py`, `controllers/`, `exceptions/`; `main.py` uses `settings.host/port` (`HOST=` added to `.env.example`), imports sorted, routers in order health → users → categories → expenses → reports; plan doc section 6 rewritten "as built" (real paths, `size`, response/error shapes, what was not built). Verified on port 8771; unit tests OK. **Committed `62bbbf2` on `develop`** (`.agents/` left untracked on purpose).
-- [x] Code review of `62bbbf2` (25 Dec, 11 findings). Fixed at the developer's request: #1, a category can no longer change `user_id` (400 "cannot be changed"); #6, `update_category`/`update_expense` check that the row exists first (404 before body errors). Open (optional): #2 race (composite FK), #3 escape `%`/`_` in user search, #4 comment on `_find_page` trusted SQL, #5 case-insensitive category names, #7 health log noise, #8 route-to-route import, #9 paging duplication, #10 decimal `min_amount`, #11 no tests (option C).
-- [x] Phase 5, Step 20 (25 Dec): Incomes API (`Income` model, `IncomeValidator` reusing the expense amount/date helpers, `IncomeRepository` with `user_id`/`source`/`month` filters, `IncomeService`, `income_routes.py`) + `GET /api/reports/monthly-income` (`monthly_totals(table, date_column, ...)` shared with expenses). `parse_month`/`month_range` moved to `app/utils/dates.py`. Built by Claude at the developer's request ("complete"). Guide: [documentation/20-incomes-api.md](documentation/20-incomes-api.md). **All planned code is now done.**
-- [x] 25 Dec: **`app/core/` → `minihttp/`** (`git mv`, imports rewritten, `minihttp/__init__.py` re-exports the public names) + **comments and structure pass** over all code: module/class/function docstrings, grouped imports; shared helpers `app/routes/helpers.py` (`read_paging`, `page_response`, `required_user_id`, `query_date`) and `app/validators/rules.py` (`is_positive_int`, `parse_amount`, `parse_date`, `MAX_AMOUNT`, `MAX_DESCRIPTION`); `user_routes` builds its own `ExpenseService` (no route-to-route import; review #8, #9 fixed); `main` passes `settings.log_level`. Behaviour unchanged: 47-check regression test, unit tests, both demo scripts and `python -m app.main` all pass. Guide: [documentation/21-minihttp-and-code-structure.md](documentation/21-minihttp-and-code-structure.md)
-- [x] Demo pack: **Postman collection** (25 Dec): `postman/Expense-POC.postman_collection.json` (v2.1, variable `baseUrl`; folder "1. Demo flow" = demo requests 01–17 with status/value tests and id capture + "Cleanup"; folder "2. Reference" = 21 other requests) and `postman/README.md`. Generated by a script in the scratchpad; checked with a Python mini-runner twice in a row (42/42 each, data stays 2/6/18/5). README updated in the minihttp step.
-- [x] Demo pack: **architecture diagram + ERD** (25 Dec): `documentation/architecture.md` (Mermaid layers, `POST /api/expenses` sequence, error table, package view) and `documentation/erd.md` (Mermaid `erDiagram` + rules table + reset steps); 16:9 slide SVGs in `documentation/diagrams/` (`architecture.svg`, `erd.svg`; checked by rendering with headless Edge). Linked from README and demo plan sections 2 and 5.
-- [x] Demo pack: **Books API script** (25 Dec): `examples/books_api.py` (in-memory CRUD on `minihttp` only, lock for threads; `python -m examples.books_api` prints 8 calls: 200/201/200/404/400/400/405/204; `--serve` runs on port 8001). Verified: no `app` modules loaded. Linked from demo plan section 3 and README.
-- [x] Demo pack: **slides** (25 Dec): 14-slide deck as a claude.ai Slides artifact (https://claude.ai/artifact/Rz7nmmDATpBJ23MxWo4jnX), following the demo-plan sections, speaker notes on each slide, diagrams as 2× PNGs. Cover has placeholders `[Presenter name] · [Demo date]`. Checked by rendering every slide with headless Edge.
-- [ ] **Next: demo pack (D)**: README (done basic), demo script, backup screenshots, DB reset (`schema.sql` + `seed.sql`), rehearsal. Demo date: any day 28–31 Dec; be ready by Mon 28 morning.
-- Teaching note (24 Dec): the developer often answers "no idea" to the understanding questions. Ask simpler, concrete questions (predict an output, pick from 2 options) instead of open "why" questions.
-- [ ] Phase 4: PostgreSQL · Phase 5: business features · Phase 6: testing · Phase 7: demo pack
-- [x] **Done 25 Dec.** After the POC: move `app/core/` out to its own top-level package so other POCs can reuse it. **Decided 22 Dec: option A**: rename to `minihttp/` at the project root (next to `app/`), same repo; find-and-replace `app.core.` → `minihttp.` in the app's imports; nothing inside `core/` changes (relative imports). About 30 min. Upgrade later to an installable package (`pyproject.toml` + `pip install -e`) only if a second project needs it.
-
-Keep this Progress list updated when a step is finished.
+- All phases, steps and the schedule history: [development.md](development.md). Keep it updated when a step is finished.
+- Status (25 Dec): Phases 1–5 done; Phase 6 tests skipped (developer's decision); demo pack mostly done (Postman, diagrams, Books API, slides).
+- **Next:** demo script, backup screenshots, DB reset on demo morning, rehearsal. Demo: any day 28–31 Dec; be ready by Mon 28 morning.
