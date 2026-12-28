@@ -50,7 +50,9 @@ class Money:
             return NotImplemented
         return Money(self._amount * other)
 
-    __rmul__ = __mul__                       # so 3 * Money("10") works too
+    # 3 * Money("10"): int can't multiply Money, so Python calls Money.__rmul__.
+    # Order doesn't matter in multiplication, so reuse __mul__.
+    __rmul__ = __mul__
 
     def __eq__(self, other):
         """Two Money objects are equal if their amounts are equal."""

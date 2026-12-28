@@ -1,9 +1,9 @@
-# Expense & Finance Management System (Python POC)
+# Expense Manager (Python POC)
 
 A learning POC built with plain Python (`http.server`, no web framework) and PostgreSQL (`psycopg`).
 It has two parts:
 - **`minihttp/`**: a tiny reusable web framework (standard library only).
-- **`app/`**: the Expense & Finance API built on top of it.
+- **`app/`**: the Expense Manager API built on top of it.
 
 ## Setup
 ```bat
@@ -18,8 +18,6 @@ Create the database `expense_db`, then run `app/database/schema.sql` and `app/da
 ## Run
 ```bat
 python -m app.main                       &:: API on http://127.0.0.1:8000 (try /health)
-python -m app.database.sql_injection_demo
-python -m app.database.transaction_demo
 ```
 
 ## Structure
@@ -32,7 +30,7 @@ python -m app.database.transaction_demo
 | `app/services` | Business rules (normalising input, the category-owner rule, reports) |
 | `app/models` | Data classes: `User`, `Category`, `Expense`, `Income`, `Money` |
 | `app/validators` | Input validation; `rules.py` holds the shared checks |
-| `app/database` | Connection pool + `get_transaction()`, repositories (SQL), `schema.sql`, `seed.sql`, demo scripts |
+| `app/database` | Connection pool + `get_transaction()`, repositories (SQL), `schema.sql`, `seed.sql` |
 | `app/utils` | Logging setup, decorators, date helpers |
 | `logs`, `data` | Runtime output, created by the app (git-ignored) |
 

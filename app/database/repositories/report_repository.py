@@ -3,9 +3,7 @@
 PostgreSQL does the maths (GROUP BY, SUM, COUNT) and sends back only the results.
 """
 from datetime import date
-
 from psycopg import sql
-
 from app.database.connection import get_transaction
 
 
