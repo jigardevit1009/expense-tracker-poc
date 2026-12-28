@@ -1,2 +1,0 @@
-# Dev-only tools (not needed to run the app). Install: python -m pip install -r requirements-dev.txt
-ruff==0.17.8
