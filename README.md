@@ -1,29 +1,39 @@
 # Expense & Finance Management System (Python POC)
 
-A learning POC built with plain Python (`http.server`, no framework) and PostgreSQL (`psycopg`).
+A learning POC built with plain Python (`http.server`, no web framework) and PostgreSQL (`psycopg`).
+It has two parts:
+- **`minihttp/`**: a tiny reusable web framework (standard library only).
+- **`app/`**: the Expense & Finance API built on top of it.
 
 ## Setup
 ```bat
 cd expense-management-poc
 python -m venv .venv
 .venv\Scripts\activate.bat        &:: cmd   (PowerShell: .\.venv\Scripts\Activate.ps1)
-python -m app.main
+python -m pip install -r requirements.txt
+copy .env.example .env            &:: then put your PostgreSQL password in .env
+```
+Create the database `expense_db`, then run `app/database/schema.sql` and `app/database/seed.sql` in pgAdmin.
+
+## Run
+```bat
+python -m app.main                       &:: API on http://127.0.0.1:8000 (try /health)
+python -m app.database.sql_injection_demo
+python -m app.database.transaction_demo
 ```
 
 ## Structure
 | Folder | Purpose |
 |---|---|
-| `app/main.py` | Entry point (starts the HTTP server from Phase 3) |
-| `app/core` | Our own mini framework: request, response, router, handler |
-| `app/config` | Settings loaded from environment variables |
-| `app/routes` | Route registration per module |
-| `app/controllers` | HTTP layer: reads the request, returns the response |
-| `app/services` | Business rules |
-| `app/models` | Data classes (User, Expense, Money, ...) |
-| `app/database` | Connection pool, transactions, repositories (SQL) |
-| `app/validators` | Input validation |
-| `app/exceptions` | Custom error classes |
-| `app/utils` | Logging, pagination, dates, decorators |
-| `tests` | Unit and integration tests |
-| `logs`, `data` | Runtime output (git-ignored) |
-| `documentation` | Architecture, ERD, API docs, demo script |
+| `minihttp/` | Our own mini framework: `Request`, `Response`, `Router` / `APIGroup`, `make_handler`, `errors`. Never imports from `app/`. |
+| `app/main.py` | Entry point: builds the router, opens the DB pool, starts the server |
+| `app/config` | Settings loaded from `.env` and environment variables |
+| `app/routes` | One file per API; each route function is the controller. `helpers.py` holds paging and query helpers |
+| `app/services` | Business rules (normalising input, the category-owner rule, reports) |
+| `app/models` | Data classes: `User`, `Category`, `Expense`, `Income`, `Money` |
+| `app/validators` | Input validation; `rules.py` holds the shared checks |
+| `app/database` | Connection pool + `get_transaction()`, repositories (SQL), `schema.sql`, `seed.sql`, demo scripts |
+| `app/utils` | Logging setup, decorators, date helpers |
+| `logs`, `data` | Runtime output, created by the app (git-ignored) |
+
+Request flow: `http.server → minihttp handler → Router → route → service → repository → PostgreSQL`.

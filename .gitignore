@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# Secrets
+.env
+
+# Runtime output (the app creates these folders itself)
+logs/
+data/
+
+# Local Claude Code settings
+.claude/
+
+# Editors
+.vscode/
+.idea/
