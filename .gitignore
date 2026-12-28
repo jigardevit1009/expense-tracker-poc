@@ -8,11 +8,12 @@ __pycache__/
 # Secrets
 .env
 
-# Runtime output
-logs/*
-!logs/.gitkeep
-data/*
-!data/.gitkeep
+# Runtime output (the app creates these folders itself)
+logs/
+data/
+
+# Local Claude Code settings
+.claude/
 
 # Editors
 .vscode/

@@ -1,7 +1,7 @@
 """Reports, in two versions.
 
 1. In-memory functions (Phase 2, Step 6): work on a list of Expense objects in Python.
-   Kept for the unit tests and the demo's map / filter / reduce / generator examples.
+   Kept for the demo's map / filter / reduce / generator examples.
 2. ReportService (Phase 5, Step 19): asks PostgreSQL for the totals (GROUP BY, SUM).
    This is what the API uses.
 """
