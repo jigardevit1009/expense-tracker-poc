@@ -8,7 +8,6 @@
 import logging
 from contextlib import contextmanager
 
-import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -28,11 +27,6 @@ def connection_info():
         "user": settings.db_user,
         "password": settings.db_password,
     }
-
-
-def get_connection():
-    """Open one new (unpooled) connection. Rows come back as dicts. Used by the demo scripts."""
-    return psycopg.connect(**connection_info(), row_factory=dict_row)
 
 
 def open_pool(min_size=1, max_size=5):
