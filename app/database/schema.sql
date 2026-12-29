@@ -1,4 +1,4 @@
--- Expense Management POC: database schema (PostgreSQL)
+-- Python (POC): database schema (PostgreSQL)
 -- Re-runnable: it DROPS all tables first, so it also resets the demo.
 -- Never run it against data you want to keep.
 
