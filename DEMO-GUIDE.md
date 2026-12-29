@@ -27,7 +27,7 @@ Every decision below served one goal: learn core Python by building the parts a 
 | No web framework | Built `minihttp/` on `http.server`, `json` and `urllib.parse` instead of FastAPI, Flask or Django | To understand routing, request parsing and error handling by writing them; a framework would hide exactly what we wanted to learn |
 | Separate `minihttp/` package | It never imports from `app/`; port, host and body limit are passed in | It is reusable: any new Python project can build on it (we proved this with a second, unrelated Books API) |
 | Layers: route → service → repository | Each layer has one job | Business rules can be tested without HTTP or a database; SQL changes don't touch routes |
-| Dependency injection | Services receive their repository in `__init__` (`ExpenseService(ExpenseRepository(), CategoryRepository())`) | We swapped JSON-file storage for PostgreSQL by changing one line; tests can pass a fake store |
+| Dependency injection | Services receive their repository in `__init__` (`ExpenseService(ExpenseRepository(), CategoryRepository())`) | The store can be replaced without touching HTTP code; tests can pass a fake store |
 | `BaseRepository` | Generic find / create / update / delete for any table | A new table needs only a small subclass: table name, columns, model |
 | PostgreSQL + `psycopg` 3 | Parameterized queries only (`%s` placeholders) | User input never becomes SQL text, so SQL injection is impossible |
 | Connection pool | `psycopg_pool`, 1–5 connections, opened once at startup | Opening a connection per request is slow; the pool reuses them across threads |
@@ -50,7 +50,7 @@ The project root holds only what is needed to install, configure and run the app
 | `README.md` | Setup steps, run commands, folder table | First thing a new developer reads |
 | `.venv/` | The virtual environment (Python + installed packages) | Isolates this project's packages, like a local `node_modules` |
 
-`logs/` and `data/` are created by the app at runtime: `logs/app.log` by the logger, `data/` by the JSON store and CSV export.
+`logs/` is created by the app at runtime: the logger writes `logs/app.log`.
 
 ## minihttp/ file by file
 
@@ -101,8 +101,7 @@ Each route function is short: read the request, call the service, return a `Resp
 | `category_service.py` | Trims the name; a blank description becomes NULL; the owner (`user_id`) cannot change on update (400) |
 | `expense_service.py` | Validates the body; the category must exist and belong to the same user (400); update checks the expense exists first (404 before 400) |
 | `income_service.py` | Same pattern for incomes |
-| `report_service.py` | Two versions: in-memory functions (`total`, `total_by_category`, `top_expenses`...) that show `map`, `filter`, `sorted`, generators; and `ReportService`, which asks PostgreSQL and is what the API uses |
-| `export_service.py` | Writes expenses to `data/expenses.csv` with a generator (`yield`), one row at a time |
+| `report_service.py` | Two versions: in-memory functions (`total`, `total_by_category`, `top_expenses`...) that show `reduce`, `filter`, `sorted`, generators; and `ReportService`, which asks PostgreSQL and is what the API uses |
 
 Services receive their repository in `__init__` (dependency injection) and never import HTTP or SQL code.
 
@@ -133,14 +132,12 @@ Services receive their repository in `__init__` (dependency injection) and never
 | `repositories/report_repository.py` | Read-only SQL with `GROUP BY`, `SUM`, `COUNT`, `LEFT JOIN`, `COALESCE`; PostgreSQL does the maths |
 | `schema.sql` | Creates the 4 tables, foreign keys, `CHECK (amount > 0)`, indexes and an `updated_at` trigger. It drops the tables first, so it also resets the demo |
 | `seed.sql` | Demo data: 2 users, 6 categories, 18 expenses, 5 incomes |
-| `file_store.py` | Phase 2 JSON-file storage with the same methods as the repository. No longer used by the API; kept to show the one-line swap |
 
 ### utils/ — shared helpers
 
 | File | What it does |
 | --- | --- |
 | `logger.py` | `setup_logging()`: every log line goes to the console and to `logs/app.log` |
-| `decorators.py` | `@log_execution_time`: logs how many milliseconds a function took; `functools.wraps` keeps the original name |
 | `dates.py` | `parse_month("2026-12")` and `month_range(year, month)` → first day and first day of the next month |
 
 ## API endpoints
@@ -189,7 +186,7 @@ Creating an expense touches every layer once and returns `201 Created` with the 
 | What if something fails halfway through a write? | `get_transaction()` rolls back on any exception, so nothing is half-saved. |
 | Is the server multi-threaded? | Yes, `ThreadingHTTPServer` runs each request in its own thread; the pool is thread-safe. |
 | How would you add a new API, e.g. Budgets? | Add a table in `schema.sql`, a model, a validator, a `BudgetRepository(BaseRepository)` with table and columns, a service, a routes file, and one `router.include(...)` line in `main.py`. |
-| What is dependency injection here? | Services get their repository passed in, e.g. `ExpenseService(ExpenseRepository(), CategoryRepository())`. We swapped JSON storage for PostgreSQL by changing one line. |
+| What is dependency injection here? | Services get their repository passed in, e.g. `ExpenseService(ExpenseRepository(), CategoryRepository())`. Tests can pass a fake store instead. |
 | How is the password kept safe? | It lives only in `.env`, which is git-ignored. `settings.py` reads it, and `Settings.__repr__` masks it so it never appears in logs. |
 | What happens when the database is down? | `GET /health` returns 503 `degraded`. Other endpoints fail with a logged 500; the server keeps running. |
 | How is paging done? | In SQL: `COUNT(*)` for the total, then `LIMIT size OFFSET (page-1)*size`. Size is capped at 100 so nobody can request a million rows. |
@@ -197,4 +194,4 @@ Creating an expense touches every layer once and returns `201 Created` with the 
 | What happens when you delete a category that has expenses? | The foreign key is `ON DELETE RESTRICT`; PostgreSQL refuses and the repository turns that into 409 Conflict. |
 | Is there authentication? | No. It was out of scope for this project; `user_id` is passed in the request. Adding login would be the first step to production. |
 | Are there tests? | Unit tests were written during the course (money and reports), but they are not part of this trimmed demo copy. |
-| What Python features does it show? | Classes and operator overloading (`Money`), decorators (routing, `@log_execution_time`), context managers (`get_transaction`), generators (CSV export), closures (`make_handler`), packages and relative imports, `map` / `filter` / `sorted`. |
+| What Python features does it show? | Classes and operator overloading (`Money`), decorators (routing, `@classmethod`, `@property`), context managers (`get_transaction`), generators (`get_transaction`, report helpers), closures (`make_handler`), packages and relative imports, `reduce` / `filter` / `sorted`. |

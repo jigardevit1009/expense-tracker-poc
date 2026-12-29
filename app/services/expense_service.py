@@ -9,7 +9,7 @@ class ExpenseService:
     """Expense use cases: list, get, create, update, delete.
 
     The stores are passed in (dependency injection), so the same service works with
-    ExpenseRepository (PostgreSQL), FileExpenseStore (JSON) or a fake in tests.
+    ExpenseRepository (PostgreSQL) or a fake in tests.
     """
 
     def __init__(self, store, category_store):

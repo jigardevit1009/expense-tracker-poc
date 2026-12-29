@@ -8,9 +8,9 @@ At the end: why I used core Python instead of a framework (pros and cons) and sh
 | Concept | One line | Where in the project |
 | --- | --- | --- |
 | Classes | Blueprint for objects with data + methods | `app/models/`, `app/services/`, repositories |
-| Decorators | A function that wraps or registers another function | `@group.get(...)`, `@contextmanager`, `@log_execution_time` |
-| Context managers | `with` block: setup before, cleanup after, always | `get_transaction()`, `open(...)` |
-| Generators | Functions that `yield` values one at a time | `get_transaction()`, CSV export, report helpers |
+| Decorators | A function that wraps or registers another function | `@group.get(...)`, `@contextmanager`, `@classmethod` |
+| Context managers | `with` block: setup before, cleanup after, always | `get_transaction()`, `_db_errors()` |
+| Generators | Functions that `yield` values one at a time | `get_transaction()`, report helpers |
 | `Decimal` | Exact decimal numbers for money | `Money` class, validators, `NUMERIC(12,2)` |
 | Packages and modules | Files and folders that you import | `app/`, `minihttp/`, `__init__.py` |
 | Parameterized SQL | Values sent separately from the SQL text | Every repository (`%s` placeholders) |
@@ -86,26 +86,18 @@ def get_expense(request):
 ```
 
 ```python
-# 2. Wrapping: app/utils/decorators.py (logs how long a function takes)
-def log_execution_time(func):
-    @functools.wraps(func)                  # keep the original name and docstring
-    def wrapper(*args, **kwargs):
-        start = time.perf_counter()
-        try:
-            return func(*args, **kwargs)
-        finally:
-            logger.info("%s took %.2f ms", func.__qualname__, ...)
-    return wrapper
+# 2. Wrapping: @contextmanager turns the get_transaction() generator into a "with" block
+@contextmanager
+def get_transaction():
+    ...
 ```
-
-Used on `FileExpenseStore.create` / `delete` in `app/database/file_store.py` (the old JSON storage).
 
 ```python
 # 3. Built-in decorators: @classmethod, @staticmethod, @property, @contextmanager
 ```
 
 **Why:** routes are declared right above their function, like Flask or FastAPI, so it is easy to read which URL
-runs which code. Timing or logging can be added to any function without changing its body.
+runs which code. Extra behaviour can be added to a function without changing its body.
 
 ---
 
@@ -141,9 +133,8 @@ with get_transaction() as cur:
     row = cur.execute(query, (entity_id,)).fetchone()
 ```
 
-Two more:
+One more:
 - `BaseRepository._db_errors()` turns PostgreSQL constraint errors into app errors (409 or 400).
-- `export_service.py` uses `with open(...)` so the CSV file is always closed.
 
 **Why:** a write is all-or-nothing. If anything fails halfway, the rollback makes sure nothing is half-saved, and
 the connection always goes back to the pool. Nobody can forget to commit, roll back or close.
@@ -161,16 +152,6 @@ A generator expression `(e for e in items if ...)` is like a lazy `.filter()`.
 **In this project:**
 
 ```python
-# app/services/export_service.py: CSV rows produced one by one
-def expense_rows(expenses):
-    yield CSV_HEADER
-    for e in expenses:
-        yield [e.id, e.expense_date.isoformat(), ...]
-
-writer.writerows(expense_rows(expenses))    # the writer pulls rows as it writes
-```
-
-```python
 # app/services/report_service.py: filter one month lazily
 def expenses_in_month(expenses, year, month):
     for e in expenses:
@@ -181,7 +162,7 @@ def expenses_in_month(expenses, year, month):
 `get_transaction()` above is also a generator: `@contextmanager` uses its `yield` as the point where the
 `with` block runs.
 
-**Why:** memory stays small even for a very large export: only one row exists at a time.
+**Why:** a generator does not build a new list; it gives one item at a time.
 
 ---
 
@@ -355,7 +336,7 @@ would change, plus one FastAPI error handler that maps our error classes to thei
 | Is this production-ready? | No. `http.server` is for development, and there's no authentication or HTTPS. The layers are production-style, so moving to FastAPI would mostly change the route files. |
 | What is a decorator? | A function that wraps or registers another function. `@group.get("/x")` registers a route, like `app.get()` in Express. |
 | What is a context manager? | A `with` block that always runs cleanup. `get_transaction()` commits on success and rolls back on any error. |
-| Generator vs list? | A list holds everything in memory; a generator yields one item at a time. Good for big exports. |
+| Generator vs list? | A list holds everything in memory; a generator yields one item at a time. Good for large amounts of data. |
 | Why `Decimal` and not `float`? | Floats are approximations (`0.1 + 0.2 = 0.30000000000000004`). Money must be exact. |
 | How do you stop SQL injection? | Values always go as `%s` parameters, separate from the SQL text. Names use `sql.Identifier`. |
 | Why a connection pool? | Opening connections is slow. The pool keeps 1 to 5 open and reuses them across threads. |

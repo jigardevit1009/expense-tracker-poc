@@ -32,6 +32,6 @@ python -m app.main                       &:: API on http://127.0.0.1:8000 (try /
 | `app/validators` | Input validation; `rules.py` holds the shared checks |
 | `app/database` | Connection pool + `get_transaction()`, repositories (SQL), `schema.sql`, `seed.sql` |
 | `app/utils` | Logging setup, decorators, date helpers |
-| `logs`, `data` | Runtime output, created by the app (git-ignored) |
+| `logs` | Runtime output, created by the app (git-ignored) |
 
 Request flow: `http.server → minihttp handler → Router → route → service → repository → PostgreSQL`.
