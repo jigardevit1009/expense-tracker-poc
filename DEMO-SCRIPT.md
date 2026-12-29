@@ -1,4 +1,4 @@
-# Expense Manager POC: demo script (60 minutes)
+# Python (POC): demo script (60 minutes)
 
 A step-by-step plan for the live demo: what to show, what to say, and the exact JSON to send.
 All responses below are real outputs from the app, on a freshly reset database.
@@ -12,7 +12,7 @@ All responses below are real outputs from the app, on a freshly reset database.
    .venv\Scripts\activate.bat
    python -m app.main
    ```
-   You should see `Expense Manager v0.1.0 listening on http://127.0.0.1:8000`.
+   You should see `Python (POC) v0.1.0 listening on http://127.0.0.1:8000`.
 3. Open your API client (Postman or Thunder Client) and set the header `Content-Type: application/json` for POST and PUT.
 4. Open VS Code with these files in tabs: `README.md`, `app/main.py`, `minihttp/router.py`, `minihttp/handler.py`,
    `app/routes/expense_routes.py`, `app/services/expense_service.py`, `app/validators/expense_validator.py`,
@@ -32,11 +32,11 @@ New rows you create in the demo get these ids: user **3**, category **7**, expen
 ## 1. Introduction (5 min)
 
 Say:
-- "This is an Expense Manager REST API: users, categories, expenses, incomes and reports."
+- "This is a Python (POC) REST API: users, categories, expenses, incomes and reports."
 - "It is written in plain Python with **no web framework**. I built a mini framework, `minihttp`, on top of
   Python's built-in `http.server`, so we can see what frameworks like Express or Flask do inside."
 - "Data is stored in PostgreSQL using `psycopg` 3. Those are the only two outside libraries (`requirements.txt`)."
-- Goal of the POC: learn Python by building something real: classes, decorators, context managers, generators,
+- Goal of the project: learn Python by building something real: classes, decorators, context managers, generators,
   `Decimal` for money, and database access with parameterized SQL.
 
 ## 2. Architecture and folders (10 min)
@@ -68,7 +68,7 @@ repository ≈ a model / DAO with `mysql2` placeholders.
 | GET | `http://127.0.0.1:8000/health` | `200` |
 
 ```json
-{"status": "ok", "app": "Expense Manager", "version": "0.1.0", "database": "up"}
+{"status": "ok", "app": "Python (POC)", "version": "0.1.0", "database": "up"}
 ```
 
 Say: "Health is outside `/api` because monitoring tools call it. If PostgreSQL is down it returns `503` and

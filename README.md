@@ -1,9 +1,9 @@
-# Expense Manager (Python POC)
+# Python (POC)
 
-A learning POC built with plain Python (`http.server`, no web framework) and PostgreSQL (`psycopg`).
+A learning project built with core Python (`http.server`, no web framework) and PostgreSQL (`psycopg`).
 It has two parts:
 - **`minihttp/`**: a tiny reusable web framework (standard library only).
-- **`app/`**: the Expense Manager API built on top of it.
+- **`app/`**: the Python (POC) API built on top of it.
 
 ## Setup
 ```bat

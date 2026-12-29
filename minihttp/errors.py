@@ -34,7 +34,7 @@ class ValidationError(AppError):
 
 
 class UnauthorizedError(AppError):
-    """401: the client is not logged in (reserved; the POC has no login)."""
+    """401: the client is not logged in (reserved; the project has no login)."""
 
     status_code = 401
     error_code = "unauthorized"

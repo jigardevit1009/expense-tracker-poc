@@ -1,4 +1,4 @@
-# Expense POC: how every file works
+# Python (POC): how every file works
 
 Dec 28, 2026
 
@@ -195,6 +195,6 @@ Creating an expense touches every layer once and returns `201 Created` with the 
 | How is paging done? | In SQL: `COUNT(*)` for the total, then `LIMIT size OFFSET (page-1)*size`. Size is capped at 100 so nobody can request a million rows. |
 | Can a user add an expense in another user's category? | No. The service checks that the category's owner is the same user and returns 400 otherwise. |
 | What happens when you delete a category that has expenses? | The foreign key is `ON DELETE RESTRICT`; PostgreSQL refuses and the repository turns that into 409 Conflict. |
-| Is there authentication? | No. It was out of scope for this POC; `user_id` is passed in the request. Adding login would be the first step to production. |
+| Is there authentication? | No. It was out of scope for this project; `user_id` is passed in the request. Adding login would be the first step to production. |
 | Are there tests? | Unit tests were written during the course (money and reports), but they are not part of this trimmed demo copy. |
 | What Python features does it show? | Classes and operator overloading (`Money`), decorators (routing, `@log_execution_time`), context managers (`get_transaction`), generators (CSV export), closures (`make_handler`), packages and relative imports, `map` / `filter` / `sorted`. |

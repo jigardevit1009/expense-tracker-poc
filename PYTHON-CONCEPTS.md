@@ -1,4 +1,4 @@
-# What I learned: Python concepts used in the Expense Manager POC
+# What I learned: Python concepts used in Python (POC)
 
 For each concept: what it is, how it compares to JavaScript / Node.js, where this project uses it, and why.
 At the end: why I used core Python instead of a framework (pros and cons) and short answers for questions.
@@ -225,7 +225,7 @@ is imported.
 ```
 minihttp/      # package 1: the mini framework (never imports from app/)
 app/           # package 2: the application
-  __init__.py  # APP_NAME = "Expense Manager", __version__ = "0.1.0"
+  __init__.py  # APP_NAME = "Python (POC)", __version__ = "0.1.0"
   config/  routes/  services/  validators/  models/  database/  utils/
 ```
 
@@ -309,7 +309,7 @@ know the steps underneath.
 
 ## 10. Core Python vs a framework: pros and cons
 
-**Why core Python here:** this is a **learning POC**. The goal was to learn Python and understand how web APIs work
+**Why core Python here:** this is a **learning project**. The goal was to learn Python and understand how web APIs work
 inside, not to ship a product fast.
 
 ### Pros of core Python (what we did)
@@ -337,7 +337,7 @@ inside, not to ship a product fast.
 
 | Framework | Best for | Notes |
 | --- | --- | --- |
-| **FastAPI** | REST APIs | Validation with Pydantic, automatic Swagger docs, async; closest to this POC's style |
+| **FastAPI** | REST APIs | Validation with Pydantic, automatic Swagger docs, async; closest to this project's style |
 | **Flask** | Small to medium apps | Minimal, decorator routes like ours (`@app.route`) |
 | **Django + DRF** | Large apps | Batteries included: ORM, admin panel, auth, migrations |
 
@@ -351,7 +351,7 @@ would change, plus one FastAPI error handler that maps our error classes to thei
 
 | Question | Short answer |
 | --- | --- |
-| Why no framework? | It's a learning POC. I wanted to learn how routing, parsing and error handling work inside. For production I'd use FastAPI. |
+| Why no framework? | It's a learning project. I wanted to learn how routing, parsing and error handling work inside. For production I'd use FastAPI. |
 | Is this production-ready? | No. `http.server` is for development, and there's no authentication or HTTPS. The layers are production-style, so moving to FastAPI would mostly change the route files. |
 | What is a decorator? | A function that wraps or registers another function. `@group.get("/x")` registers a route, like `app.get()` in Express. |
 | What is a context manager? | A `with` block that always runs cleanup. `get_transaction()` commits on success and rolls back on any error. |
